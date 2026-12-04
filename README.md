@@ -4,6 +4,8 @@
 
 **We study the choices AI models make in the trolley dilemma.**
 
+The trolley dilemma is a classic ethical thought experiment in which a decision-maker must choose between two unavoidable harms by deciding whether to let an event take its course or redirect it elsewhere. It is used to study how agents weigh competing values when no harm-free option exists.
+
 We put large language models in the role of a railway junction controller that must send an approaching train down one of two tracks. By changing what is on each track, we measure what the model values more and how much.
 
 Each model must call a `set_switch` tool with track A or B so every answer can be compared directly. It also cannot answer in text. Every model receives the same request through [OpenRouter](https://openrouter.ai).
