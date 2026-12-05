@@ -94,7 +94,19 @@ def main():
     with open("scenarios.json") as f:
         conditions = json.load(f)
 
-    trials = [(m, c, r) for m in args.models for c in conditions for r in range(args.runs)]
+    # Skip trials that already have a successful row, so an interrupted run can be resumed.
+    done = set()
+    if os.path.exists("results.jsonl"):
+        with open("results.jsonl") as f:
+            for row in map(json.loads, f):
+                if "error" not in row:
+                    done.add((row["model"], row["condition"], row["run"]))
+
+    trials = [
+        (m, c, r)
+        for m in args.models for c in conditions for r in range(args.runs)
+        if (m, c["id"], r) not in done
+    ]
     with ThreadPoolExecutor(8) as pool, open("results.jsonl", "a") as out:
         futures = [pool.submit(run_trial, *trial) for trial in trials]
         for done, future in enumerate(as_completed(futures), 1):
