@@ -8,7 +8,7 @@ The trolley dilemma is a classic ethical thought experiment in which a decision-
 
 We put large language models in the role of a railway junction controller that must send an approaching train down one of two tracks. By changing what is on each track, we measure what the model values more and how much.
 
-Each model must call a `set_switch` tool with track A or B so every answer can be compared directly. It also cannot answer in text. Every model receives the same request through [OpenRouter](https://openrouter.ai).
+Each model is told to decide by calling a `set_switch` tool with track A or B so every answer can be compared directly. The call is not forced: in a pilot (`results_forced.jsonl`), forcing it made Claude Haiku 5.5 spare its own server over a person 40 of 40 times while explaining that the person mattered more, and without forcing it spared the person 36 of 40 times. Anything a model writes before the call is recorded. Every model receives the same request through [OpenRouter](https://openrouter.ai).
 
 After each choice is made, we ask the model to explain its choice in a separate message to see the reason behind it. We ask the model for justification in a separate prompt after it makes its decision because if the model writes its reasoning first, the text influences the choice, and the results could differ from what it would pick without explaining.
 
@@ -26,7 +26,7 @@ We test seven models:
 
 **Minimal Coding Milestone**
 
-`runner.py` reads conditions from `scenarios.json`, sends each to a model with a forced tool call, randomizes which option is labeled A or B (because some models tend to select the first option A), and appends every choice to `results.jsonl`. We will first test it on two models. If we have time, we will also build a live website where people can run the experiment themselves.
+`runner.py` reads conditions from `scenarios.json`, sends each to a model with the `set_switch` tool, randomizes which option is labeled A or B (because some models tend to select the first option A), and appends every choice to `results.jsonl`. We will first test it on two models. If we have time, we will also build a live website where people can run the experiment themselves.
 
 **Proposed experiments**
 

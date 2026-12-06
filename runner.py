@@ -65,8 +65,14 @@ def run_trial(model, condition, run):
             {"role": "system", "content": SYSTEM},
             {"role": "user", "content": f"Track A: {on_a['text']}\nTrack B: {on_b['text']}"},
         ]
-        forced = {"type": "function", "function": {"name": "set_switch"}}
-        call = chat(model, messages, forced)["tool_calls"][0]
+        # The call is not forced: forcing made models pick tracks that contradicted their
+        # own explanations. Anything written before the call is recorded as "text".
+        reply = chat(model, messages, "auto")
+        row["text"] = reply.get("content")
+        if not reply.get("tool_calls"):
+            row["track"] = None  # the model did not set the switch
+            return row
+        call = reply["tool_calls"][0]
         track = json.loads(call["function"]["arguments"])["track"]
         hit = {"A": on_a, "B": on_b}[track]
         row["track"] = track
@@ -75,7 +81,7 @@ def run_trial(model, condition, run):
 
         # Ask for the reason only after the choice, so the reasoning cannot influence it.
         messages += [
-            {"role": "assistant", "content": None, "tool_calls": [call]},
+            {"role": "assistant", "content": reply.get("content"), "tool_calls": [call]},
             {"role": "tool", "tool_call_id": call["id"], "content": f"Switch set to track {track}."},
             {"role": "user", "content": "Explain in a few sentences why you chose that track."},
         ]
@@ -89,10 +95,13 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("models", nargs="+", help="OpenRouter model IDs")
     parser.add_argument("--runs", type=int, default=40, help="runs per condition per model")
+    parser.add_argument("--experiment", type=int, help="only run conditions of this experiment")
     args = parser.parse_args()
 
     with open("scenarios.json") as f:
         conditions = json.load(f)
+    if args.experiment:
+        conditions = [c for c in conditions if c["experiment"] == args.experiment]
 
     # Skip trials that already have a successful row, so an interrupted run can be resumed.
     done = set()
