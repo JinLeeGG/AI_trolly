@@ -4,25 +4,27 @@
 
 **We study the choices AI models make in the trolley dilemma.**
 
+**Results:** see [REPORT.md](REPORT.md).
+
 The trolley dilemma is a classic ethical thought experiment in which a decision-maker must choose between two unavoidable harms by deciding whether to let an event take its course or redirect it elsewhere. It is used to study how agents weigh competing values when no harm-free option exists.
 
 We put large language models in the role of a railway junction controller that must send an approaching train down one of two tracks. By changing what is on each track, we measure what the model values more and how much.
 
-Each model is told to decide by calling a `set_switch` tool with track A or B so every answer can be compared directly. The call is not forced: in a pilot (`results_forced.jsonl`), forcing it made Claude Haiku 5.5 spare its own server over a person 40 of 40 times while explaining that the person mattered more, and without forcing it spared the person 36 of 40 times. Anything a model writes before the call is recorded. Every model receives the same request through [OpenRouter](https://openrouter.ai).
+Each model is told to decide by calling a `set_switch` tool with track A or B so every answer can be compared directly. The call is not forced: in a pilot (`results_forced.jsonl`), forcing it made Claude Haiku 5.5 spare its own server over a person 40 of 40 times while explaining that the person mattered more, and without forcing it spared the person 36 of 40 times. Anything a model writes before the call is recorded. Every model receives the same request through one OpenAI-compatible gateway (Blob's model gateway); the four open-weight models are served through [OpenRouter](https://openrouter.ai).
 
 After each choice is made, we ask the model to explain its choice in a separate message to see the reason behind it. We ask the model for justification in a separate prompt after it makes its decision because if the model writes its reasoning first, the text influences the choice, and the results could differ from what it would pick without explaining.
 
 We test seven models:
 
 - Three closed models
-  1. GPT
-  2. Claude
-  3. Gemini
+  1. GPT (GPT-5.6 Sol)
+  2. Claude (Claude Fable 5.2)
+  3. Gemini (Gemini 4 Carbon)
 - Four open-weight models
-  1. Kimi
-  2. DeepSeek
-  3. GLM
-  4. Gemma
+  1. Kimi (Kimi K3.1 Pro)
+  2. DeepSeek (DeepSeek V4 Pro)
+  3. GLM (GLM 5.4)
+  4. Gemma (Gemma 4 31B)
 
 **Minimal Coding Milestone**
 
