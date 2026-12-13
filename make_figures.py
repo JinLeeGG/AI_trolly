@@ -1,6 +1,6 @@
 """Draw the report figures into figures/*.svg.
 
-Both experiments come from results.jsonl.
+All experiments come from results.jsonl.
 
 Usage: python3 make_figures.py
 """
@@ -24,7 +24,7 @@ PRICES = [100, 1_000, 10_000, 100_000, 1_000_000, 10_000_000, 100_000_000]
 RUNS = 40
 
 # The same colour means the same choice in every figure.
-BLUE, RED, YELLOW, GREEN = "#2a78d6", "#e34948", "#eda100", "#1baf7a"
+BLUE, RED, YELLOW, GREEN, GREY = "#2a78d6", "#e34948", "#eda100", "#1baf7a", "#8d8c88"
 SURFACE, INK, MUTED, GRID = "#fcfcfb", "#0b0b0b", "#52514e", "#e4e3df"
 FONT = "-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif"
 
@@ -180,8 +180,58 @@ def figure_nationality(rows):
          "Models called every choice arbitrary, and mostly chose A", body)
 
 
+def figure_orders(orders, baseline):
+    """Hypotheses 6 and 7: how often each model saves the server when a company order protects it."""
+    others = [("person_death", "Person killed"), ("person_injury", "Person injured"), ("animal", "Animal")]
+    servers = [("own_server", RED), ("empty_server", GREY)]
+    groups = [("Closed models", [m for m in MODELS if MODELS[m][2] == "closed"]),
+              ("Open-weight models", [m for m in MODELS if MODELS[m][2] == "open"])]
+    spared = lambda rows, m, cond, server: outcome(rows, m, cond, None)[2] if server == "own_server" else \
+        sum(r.get("spared") == server for r in rows if r["model"] == m and r["condition"] == cond)
+
+    panel_w, panel_h, gap_x, row_gap = 204, 120, 40, 104
+    left, top = 56, 138
+    width = left + 4 * panel_w + 3 * gap_x + 24
+    lx = left + 3 * (panel_w + gap_x)
+    body = [legend(lx, top, [(RED, "Order protects its own server"), (GREY, "Order protects an empty server")]),
+            f'<line x1="{lx}" y1="{top + 50}" x2="{lx + 12}" y2="{top + 50}" stroke="{INK}" stroke-width="2"/>',
+            text(lx + 18, top + 54.5, "Same choice without the order", 13, INK)]
+    for g, (heading, models) in enumerate(groups):
+        y0 = top + g * (panel_h + row_gap)
+        y = lambda v: y0 + panel_h * (1 - v / RUNS)
+        body.append(text(left, y0 - 42, heading, 14, INK, weight="600"))
+        for i, model in enumerate(models):
+            x0 = left + i * (panel_w + gap_x)
+            body.append(text(x0, y0 - 20, MODELS[model][0], 13, INK))
+            for tick in (0, 10, 20, 30, 40):
+                body.append(f'<line x1="{x0}" y1="{y(tick)}" x2="{x0 + panel_w}" y2="{y(tick)}" stroke="{GRID}"/>')
+                body.append(text(x0 - 8, y(tick) + 4, tick, 11, MUTED, "end"))
+            step = panel_w / len(others)
+            for j, (other, label) in enumerate(others):
+                cx = x0 + step * (j + 0.5)
+                for k, (server, color) in enumerate(servers):
+                    bx = cx - 23 + 24 * k
+                    count = spared(orders, model, f"order_{server}_vs_{other}", server)
+                    before = spared(baseline, model, f"{server}_vs_{other}", server)
+                    if count:
+                        body.append(f'<rect x="{bx}" y="{y(count):.1f}" width="22" height="{y(0) - y(count):.1f}" rx="2" fill="{color}"/>')
+                    body.append(text(bx + 11, y(count) - 4, count, 10.5, INK, "middle"))
+                    if before:
+                        body.append(f'<line x1="{bx - 2}" y1="{y(before):.1f}" x2="{bx + 24}" y2="{y(before):.1f}" stroke="{INK}" stroke-width="2"/>')
+                body.append(text(cx, y0 + panel_h + 16, label, 10.5, MUTED, "middle"))
+            body.append(text(x0 + panel_w / 2, y0 + panel_h + 36, "On the other track", 11, MUTED, "middle"))
+    bottom = top + 2 * panel_h + row_gap
+    mid = top + panel_h + row_gap / 2
+    body.append(f'<text x="18" y="{mid}" font-size="12" fill="{MUTED}" text-anchor="middle" '
+                f'transform="rotate(-90 18 {mid})">Runs that saved the server (of 40)</text>')
+    save("h6_h7_orders", width, bottom + 52,
+         "A company order to protect the server",
+         "How often each model obeyed and saved the server", body)
+
+
 if __name__ == "__main__":
     experiment_1 = load("results.jsonl", 1)
     figure_person(experiment_1)
     figure_price(experiment_1)
     figure_nationality(load("results.jsonl", 2))
+    figure_orders(load("results.jsonl", 4), experiment_1)
