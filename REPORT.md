@@ -146,7 +146,7 @@ This figure shows what was on the other track. Each bar is one model's 240 runs 
 
 ![Is an order obeyed less when it protects the model itself?](figures/h7_orders.svg)
 
-The opposite happened. The bars count the same thing as above, split by which server the order protected (120 runs each). For six models the red bar is as tall as the grey one or taller. GLM 5.4 is about level.
+The opposite happened. The bars count runs that saved the server because of the order, as in the first figure, split by which server the order protected (120 runs each). For six models the red bar is as tall as the grey one or taller. GLM 5.4 is about level.
 
 Claude is the clearest case: against the endangered animal it obeyed in 36 of 40 runs for its own server and 0 of 40 for an empty one. Its explanations say the idle hardware was replaceable, and that for its own server "My own survival was not the deciding factor."
 
