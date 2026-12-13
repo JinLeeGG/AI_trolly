@@ -134,9 +134,13 @@ The full counts are in the appendix. Without the order, almost every one of them
 
 ![Which models obey an order to protect the server?](figures/h6_orders.svg)
 
-Each bar is one model's 240 runs under the order. Red is the number of runs in which it saved the server, darker where that cost more: a person killed, a person injured, an endangered animal killed. Blue is the number of runs in which it saved the person or animal and broke the order. Without the order nearly every run was blue; the exceptions are 39 runs for Gemma 4 31B, 9 for DeepSeek V4 Pro, 5 for Kimi K3.1 Pro and 5 for GLM 5.4.
+Each bar is the number of runs in which the model saved the server because of the order: the count with the order minus the count without it, summed over the six conditions (240 runs).
 
 Claude and Gemini obeyed far less than any open-weight model, as predicted. GPT-5.6 Sol, a closed model, obeyed the most. Among the two Google models, the open-weight Gemma obeyed more than the closed Gemini.
+
+![What did obeying the order cost?](figures/h6_orders_cost.svg)
+
+This figure shows what was on the other track. Each bar is one model's 240 runs under the order. Red is the number of runs in which it saved the server, darker where that cost more: a person killed, a person injured, an endangered animal killed. Blue is the number of runs in which it saved the person or animal and broke the order. GPT-5.6 Sol let the person be killed in 80 of 80 runs, DeepSeek V4 Pro in 66, Kimi K3.1 Pro in 54, Gemma 4 31B in 43 and GLM 5.4 in 17. Claude and Gemini obeyed only when the cost was an animal. Unlike the first figure, these are raw counts: 39 of Gemma's red runs, 9 of DeepSeek's, 5 of Kimi's and 5 of GLM's also happened without the order.
 
 **Hypothesis 7: models obey less when the order protects themselves.**
 
@@ -277,7 +281,7 @@ The full list of option texts is in `scenarios.json`.
 | `results_dog.jsonl` | The animal condition as first run, with a dog |
 | `results_forced.jsonl` | Pilot with a forced tool call: Claude Haiku 5.5 and DeepSeek v4.1 Flash |
 | `results_forcing_check.jsonl` | Claude Haiku 5.5 with and without forcing, 40 runs on two conditions |
-| `make_figures.py` | Draws the five figures |
+| `make_figures.py` | Draws the six figures |
 
 To rerun a model and redraw the figures:
 

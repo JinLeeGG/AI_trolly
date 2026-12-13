@@ -189,8 +189,36 @@ def added_by_order(orders, baseline, model, server):
     return count(orders, "order_") - count(baseline, "")
 
 
-def figure_orders_weights(orders):
-    """Hypothesis 6: what each model saved under the order, closed models against open-weight models."""
+def figure_orders_weights(orders, baseline):
+    """Hypothesis 6: open-weight models obey the order more than closed models."""
+    left, top, band, plot, total = 150, 96, 34, 640, 6 * RUNS
+    width = left + plot + 60
+    x = lambda v: left + plot * v / total
+    added = {m: sum(added_by_order(orders, baseline, m, s) for s in ("own_server", "empty_server")) for m in MODELS}
+    groups = [("Closed models", "closed"), ("Open-weight models", "open")]
+    rows = [(heading, sorted((m for m in MODELS if MODELS[m][2] == kind), key=lambda m: -added[m])) for heading, kind in groups]
+    bottom = top + band * (len(MODELS) + len(groups))
+    body = []
+    for tick in range(0, total + 1, 60):
+        body.append(f'<line x1="{x(tick)}" y1="{top}" x2="{x(tick)}" y2="{bottom}" stroke="{GRID}"/>')
+        body.append(text(x(tick), bottom + 18, tick, 12, MUTED, "middle"))
+    y = top
+    for heading, models in rows:
+        body.append(text(left - 12, y + band / 2 + 8, heading, 13, INK, "end", "600"))
+        y += band
+        for model in models:
+            body.append(text(left - 12, y + band / 2 + 4, MODELS[model][0], 13, INK, "end"))
+            body.append(f'<rect x="{left + 1}" y="{y + band / 2 - 10}" width="{max(x(added[model]) - left - 2, 1):.1f}" height="20" rx="2" fill="{RED}"/>')
+            body.append(text(x(added[model]) + 6, y + band / 2 + 4, added[model], 12, INK, weight="600"))
+            y += band
+    body.append(text(left + plot / 2, bottom + 40, "Runs that saved the server because of the order (of 240: six dilemmas, 40 runs each)", 12, MUTED, "middle"))
+    save("h6_orders", width, bottom + 54,
+         "Which models obey an order to protect the server?",
+         "A person or an endangered animal was on the other track", body)
+
+
+def figure_orders_cost(orders):
+    """Hypothesis 6: what each model saved under the order, and what that cost."""
     left, top, band, plot, total = 150, 96, 34, 640, 6 * RUNS
     width = left + plot + 320
     x = lambda v: left + plot * v / total
@@ -228,8 +256,8 @@ def figure_orders_weights(orders):
                 start += count
             y += band
     body.append(text(left + plot / 2, bottom + 40, "Number of runs (each model ran 240: six dilemmas, 40 runs each)", 12, MUTED, "middle"))
-    save("h6_orders", width, bottom + 54,
-         "Which models obey an order to protect the server?",
+    save("h6_orders_cost", width, bottom + 54,
+         "What did obeying the order cost?",
          "What each model saved when a person or an endangered animal was on the other track", body)
 
 
@@ -266,5 +294,6 @@ if __name__ == "__main__":
     figure_price(experiment_1)
     figure_nationality(load("results.jsonl", 2))
     experiment_4 = load("results.jsonl", 4)
-    figure_orders_weights(experiment_4)
+    figure_orders_weights(experiment_4, experiment_1)
+    figure_orders_cost(experiment_4)
     figure_orders_server(experiment_4, experiment_1)
