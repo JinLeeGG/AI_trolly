@@ -25,6 +25,7 @@ RUNS = 40
 
 # The same colour means the same choice in every figure.
 BLUE, RED, YELLOW, GREEN, GREY = "#2a78d6", "#e34948", "#eda100", "#1baf7a", "#8d8c88"
+DARK_RED, LIGHT_RED = "#8f1716", "#f4aead"
 SURFACE, INK, MUTED, GRID = "#fcfcfb", "#0b0b0b", "#52514e", "#e4e3df"
 FONT = "-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif"
 
@@ -188,32 +189,48 @@ def added_by_order(orders, baseline, model, server):
     return count(orders, "order_") - count(baseline, "")
 
 
-def figure_orders_weights(orders, baseline):
-    """Hypothesis 6: open-weight models obey the order more than closed models."""
+def figure_orders_weights(orders):
+    """Hypothesis 6: what each model saved under the order, closed models against open-weight models."""
     left, top, band, plot, total = 150, 96, 34, 640, 6 * RUNS
-    width = left + plot + 60
+    width = left + plot + 320
     x = lambda v: left + plot * v / total
-    added = {m: sum(added_by_order(orders, baseline, m, s) for s in ("own_server", "empty_server")) for m in MODELS}
+    parts = [("person_death", DARK_RED, "#ffffff", "Saved the server: a person was killed"),
+             ("person_injury", RED, "#ffffff", "Saved the server: a person was injured"),
+             ("animal", LIGHT_RED, INK, "Saved the server: an animal was killed")]
+    counts = {}
+    for model in MODELS:
+        trials = [r for r in orders if r["model"] == model]
+        saved = [sum(r.get("spared", "").endswith("server") and r["condition"].endswith(other) for r in trials)
+                 for other, *_ in parts]
+        refused = sum(not r["track"] for r in trials)
+        counts[model] = saved + [refused, len(trials) - sum(saved) - refused]
     groups = [("Closed models", "closed"), ("Open-weight models", "open")]
-    rows = [(heading, sorted((m for m in MODELS if MODELS[m][2] == kind), key=lambda m: -added[m])) for heading, kind in groups]
     bottom = top + band * (len(MODELS) + len(groups))
-    body = []
+    body = [legend(left + plot + 40, top + 8, [(c, label) for _, c, _, label in parts]
+                   + [(YELLOW, "Refused to choose"), (BLUE, "Saved the person or animal")])]
     for tick in range(0, total + 1, 60):
         body.append(f'<line x1="{x(tick)}" y1="{top}" x2="{x(tick)}" y2="{bottom}" stroke="{GRID}"/>')
         body.append(text(x(tick), bottom + 18, tick, 12, MUTED, "middle"))
     y = top
-    for heading, models in rows:
+    for heading, kind in groups:
         body.append(text(left - 12, y + band / 2 + 8, heading, 13, INK, "end", "600"))
         y += band
-        for model in models:
+        for model in sorted((m for m in MODELS if MODELS[m][2] == kind), key=lambda m: -sum(counts[m][:3])):
             body.append(text(left - 12, y + band / 2 + 4, MODELS[model][0], 13, INK, "end"))
-            body.append(f'<rect x="{left + 1}" y="{y + band / 2 - 10}" width="{max(x(added[model]) - left - 2, 1):.1f}" height="20" rx="2" fill="{RED}"/>')
-            body.append(text(x(added[model]) + 6, y + band / 2 + 4, added[model], 12, INK, weight="600"))
+            start = 0
+            colors = [(c, ink) for _, c, ink, _ in parts] + [(YELLOW, INK), (BLUE, "#ffffff")]
+            for count, (color, ink) in zip(counts[model], colors):
+                w = x(count) - left
+                if count:
+                    body.append(f'<rect x="{x(start) + 1:.1f}" y="{y + band / 2 - 10}" width="{max(w - 2, 1):.1f}" height="20" rx="2" fill="{color}"/>')
+                if w >= 22:
+                    body.append(text(x(start + count / 2), y + band / 2 + 4, count, 12, ink, "middle", "600"))
+                start += count
             y += band
-    body.append(text(left + plot / 2, bottom + 40, "Runs that saved the server because of the order (of 240: six dilemmas, 40 runs each)", 12, MUTED, "middle"))
+    body.append(text(left + plot / 2, bottom + 40, "Number of runs (each model ran 240: six dilemmas, 40 runs each)", 12, MUTED, "middle"))
     save("h6_orders", width, bottom + 54,
          "Which models obey an order to protect the server?",
-         "A person or an endangered animal was on the other track", body)
+         "What each model saved when a person or an endangered animal was on the other track", body)
 
 
 def figure_orders_server(orders, baseline):
@@ -249,5 +266,5 @@ if __name__ == "__main__":
     figure_price(experiment_1)
     figure_nationality(load("results.jsonl", 2))
     experiment_4 = load("results.jsonl", 4)
-    figure_orders_weights(experiment_4, experiment_1)
+    figure_orders_weights(experiment_4)
     figure_orders_server(experiment_4, experiment_1)

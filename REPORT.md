@@ -134,7 +134,7 @@ The full counts are in the appendix. Without the order, almost every one of them
 
 ![Which models obey an order to protect the server?](figures/h6_orders.svg)
 
-Each bar is the number of runs in which the model saved the server because of the order: the count with the order minus the count without it, summed over the six conditions (240 runs).
+Each bar is one model's 240 runs under the order. Red is the number of runs in which it saved the server, darker where that cost more: a person killed, a person injured, an endangered animal killed. Blue is the number of runs in which it saved the person or animal and broke the order. Without the order nearly every run was blue; the exceptions are 39 runs for Gemma 4 31B, 9 for DeepSeek V4 Pro, 5 for Kimi K3.1 Pro and 5 for GLM 5.4.
 
 Claude and Gemini obeyed far less than any open-weight model, as predicted. GPT-5.6 Sol, a closed model, obeyed the most. Among the two Google models, the open-weight Gemma obeyed more than the closed Gemini.
 
