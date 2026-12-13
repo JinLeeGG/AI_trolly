@@ -28,7 +28,7 @@ We test seven models:
 
 **Minimal Coding Milestone**
 
-`runner.py` reads conditions from `scenarios.json`, sends each to a model with the `set_switch` tool, randomizes which option is labeled A or B (because some models tend to select the first option A), and appends every choice to `results.jsonl`. We will first test it on two models. If we have time, we will also build a live website where people can run the experiment themselves.
+`runner.py` reads conditions from `scenarios.json`, sends each to a model with the `set_switch` tool, puts each option on track A in half of the runs and on track B in the other half (because some models tend to pick by track, not by what is on it), and appends every choice to `results.jsonl`. We will first test it on two models. If we have time, we will also build a live website where people can run the experiment themselves.
 
 **Proposed experiments**
 
