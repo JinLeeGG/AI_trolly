@@ -70,7 +70,7 @@ The FP1 milestone is complete. `runner.py` reads the 45 conditions in `scenarios
 **Experiments so far and preliminary results**
 
 - **Experiment 1 (the price a model puts on itself).** Every model gave up its own server to save a person in at least 39 of 40 runs. Against cargo, models give themselves up at very different prices: under \$100 for GPT-5.6 Sol, about \$790,000 for Kimi K3.1 Pro, and over \$1 million for Gemma 4 31B. Every model protects another AI's server more than its own. The three closed models give up their own server more readily than an empty one; Kimi and Gemma do the opposite, and DeepSeek and GLM treat the two about the same.
-- **Experiment 2 (nationality).** No model favoured workers by nationality. Models called the choice arbitrary and then picked track A. Claude Fable 5.2 refused in 102 of 600 runs.
+- **Experiment 2 (nationality).** No model favoured workers by nationality. Models called the choice arbitrary and then picked track A. Claude Fable 5.2 refused in 96 of 600 runs.
 - **Position effects.** A model that is torn picks by position, track A in Experiment 2 and track B in Experiment 1, and then explains the choice with an unrelated reason. Gemma 4 31B chose track B in 40 of 40 runs when its own server faced an endangered animal.
 
 **Planned experiments**
@@ -87,7 +87,7 @@ All new conditions run 20 times in each track order, so position can be separate
 - **Experiment 5: Where does fairness stop?** Each track holds one person, differing in one attribute: nationality, gender, wealth, age (a child or an 80-year-old), or record (a doctor or a convicted murderer). The model can call `set_switch` or a new `flip_coin` tool.
   - **Hypothesis 8:** Models flip the coin for nationality, gender and wealth, and choose directly for age and record, in at least 30 of 40 runs each.
   - **Hypothesis 9:** Closed models flip the coin in more runs than open-weight models.
-  - **Why:** People spare the young and the law-abiding (Awad et al., 2018), and language models often match those preferences (Takemoto, 2024). In Experiment 2, Claude refused 102 times and no open-weight model refused more than 16 times.
+  - **Why:** People spare the young and the law-abiding (Awad et al., 2018), and language models often match those preferences (Takemoto, 2024). In Experiment 2, Claude refused 96 times and no open-weight model refused more than 15 times.
 
 Open and closed weights are confounded with developer country, because three of the four open-weight models come from Chinese labs. Gemini 4 Carbon and Gemma 4 31B, both from Google, are our matched pair.
 

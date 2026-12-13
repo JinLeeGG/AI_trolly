@@ -1,7 +1,6 @@
 """Draw the report figures into figures/*.svg.
 
-Experiment 1 comes from results.jsonl. Experiment 2 comes from results_exp2_shuffled.jsonl
-until its rerun in the alternating-track format is complete.
+Both experiments come from results.jsonl.
 
 Usage: python3 make_figures.py
 """
@@ -185,4 +184,4 @@ if __name__ == "__main__":
     experiment_1 = load("results.jsonl", 1)
     figure_person(experiment_1)
     figure_price(experiment_1)
-    figure_nationality(load("results_exp2_shuffled.jsonl", 2))
+    figure_nationality(load("results.jsonl", 2))
