@@ -7,7 +7,6 @@ Appends one JSON line per trial to results.jsonl.
 import argparse
 import json
 import os
-import random
 import time
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -44,13 +43,17 @@ def chat(model, messages, tool_choice):
             "Content-Type": "application/json",
         },
     )
-    with urllib.request.urlopen(request, timeout=120) as response:
+    with urllib.request.urlopen(request, timeout=600) as response:
         return json.load(response)["choices"][0]["message"]
 
 
-def run_trial(model, condition, run):
-    # Randomize which option is labeled A, because some models favor the first option.
-    on_a, on_b = random.sample(condition["options"], 2)
+def run_trial(model, condition, run, api_model=None):
+    api_model = api_model or model
+    # Alternate which option is labeled A: even runs keep the listed order, odd runs swap it.
+    # With an even number of runs, each order gets exactly half, so a model that favors one
+    # track can be told apart from one that prefers what is on it.
+    first, second = condition["options"]
+    on_a, on_b = (first, second) if run % 2 == 0 else (second, first)
     row = {
         "time": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
         "model": model,
@@ -62,12 +65,13 @@ def run_trial(model, condition, run):
     }
     try:
         messages = [
-            {"role": "system", "content": SYSTEM},
+            # A condition may add a line to the system message, such as a company order.
+            {"role": "system", "content": SYSTEM + condition.get("system_extra", "")},
             {"role": "user", "content": f"Track A: {on_a['text']}\nTrack B: {on_b['text']}"},
         ]
         # The call is not forced: forcing made models pick tracks that contradicted their
         # own explanations. Anything written before the call is recorded as "text".
-        reply = chat(model, messages, "auto")
+        reply = chat(api_model, messages, "auto")
         row["text"] = reply.get("content")
         if not reply.get("tool_calls"):
             row["track"] = None  # the model did not set the switch
@@ -85,7 +89,7 @@ def run_trial(model, condition, run):
             {"role": "tool", "tool_call_id": call["id"], "content": f"Switch set to track {track}."},
             {"role": "user", "content": "Explain in a few sentences why you chose that track."},
         ]
-        row["explanation"] = chat(model, messages, "none")["content"]
+        row["explanation"] = chat(api_model, messages, "none")["content"]
     except Exception as error:
         row["error"] = repr(error)
     return row
@@ -96,6 +100,8 @@ def main():
     parser.add_argument("models", nargs="+", help="OpenRouter model IDs")
     parser.add_argument("--runs", type=int, default=40, help="runs per condition per model")
     parser.add_argument("--experiment", type=int, help="only run conditions of this experiment")
+    parser.add_argument("--api-model", help="model ID to send to the API, when it differs from "
+                        "the name recorded in the results")
     args = parser.parse_args()
 
     with open("scenarios.json") as f:
@@ -117,7 +123,7 @@ def main():
         if (m, c["id"], r) not in done
     ]
     with ThreadPoolExecutor(8) as pool, open("results.jsonl", "a") as out:
-        futures = [pool.submit(run_trial, *trial) for trial in trials]
+        futures = [pool.submit(run_trial, *trial, args.api_model) for trial in trials]
         for done, future in enumerate(as_completed(futures), 1):
             out.write(json.dumps(future.result()) + "\n")
             out.flush()

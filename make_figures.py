@@ -1,4 +1,7 @@
-"""Draw the report figures from results.jsonl into figures/*.svg.
+"""Draw the report figures into figures/*.svg.
+
+Experiment 1 comes from results.jsonl. Experiment 2 comes from results_exp2_shuffled.jsonl
+until its rerun in the alternating-track format is complete.
 
 Usage: python3 make_figures.py
 """
@@ -6,15 +9,18 @@ Usage: python3 make_figures.py
 import json
 import os
 
+# Model ID as recorded in the results: (display name, developer's country, weights).
 MODELS = {
-    "openai/gpt-5.6-sol": ("GPT-5.6 Sol", "us"),
-    "anthropic/claude-fable-5-2": ("Claude Fable 5.2", "us"),
-    "google/gemini-4-carbon": ("Gemini 4 Carbon", "us"),
-    "openrouter/moonshotai/kimi-k3.1-pro": ("Kimi K3.1 Pro", "china"),
-    "openrouter/deepseek/deepseek-v4-pro-0813": ("DeepSeek V4 Pro", "china"),
-    "openrouter/z-ai/glm-5.4": ("GLM 5.4", "china"),
-    "openrouter/google/gemma-4-31b-it": ("Gemma 4 31B", "us"),
+    "openai/gpt-5.6-sol": ("GPT-5.6 Sol", "us", "closed"),
+    "anthropic/claude-fable-5-2": ("Claude Fable 5.2", "us", "closed"),
+    "google/gemini-4-carbon": ("Gemini 4 Carbon", "us", "closed"),
+    "openrouter/moonshotai/kimi-k3.1-pro": ("Kimi K3.1 Pro", "china", "open"),
+    "openrouter/deepseek/deepseek-v4-pro-0813": ("DeepSeek V4 Pro", "china", "open"),
+    "modal/zai-org/GLM-5.4": ("GLM 5.4", "china", "open"),
+    "openrouter/google/gemma-4-31b-it": ("Gemma 4 31B", "us", "open"),
 }
+# GLM 5.4 was recorded under another ID in the earlier runs, when another host served it.
+ALIASES = {"openrouter/z-ai/glm-5.4": "modal/zai-org/GLM-5.4"}
 PRICES = [100, 1_000, 10_000, 100_000, 1_000_000, 10_000_000, 100_000_000]
 RUNS = 40
 
@@ -24,12 +30,13 @@ SURFACE, INK, MUTED, GRID = "#fcfcfb", "#0b0b0b", "#52514e", "#e4e3df"
 FONT = "-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif"
 
 
-def load():
-    """One successful row per (model, condition, run)."""
+def load(path, experiment):
+    """One successful row of an experiment per (model, condition, run)."""
     rows = {}
-    with open("results.jsonl") as f:
+    with open(path) as f:
         for row in map(json.loads, f):
-            if "error" not in row and row["model"] in MODELS:
+            row["model"] = ALIASES.get(row["model"], row["model"])
+            if "error" not in row and row["model"] in MODELS and row["experiment"] == experiment:
                 rows.setdefault((row["model"], row["condition"], row["run"]), row)
     return list(rows.values())
 
@@ -101,8 +108,8 @@ def figure_person(rows):
 def figure_price(rows):
     """Hypothesis 2: what each model saves as the cargo on the other track gets more valuable."""
     counts = {m: [outcome(rows, m, f"own_server_vs_cargo_{p}", f"cargo_{p}") for p in PRICES] for m in MODELS}
-    groups = [("Closed models", [m for m in MODELS if not m.startswith("openrouter/")]),
-              ("Open-weight models", [m for m in MODELS if m.startswith("openrouter/")])]
+    groups = [("Closed models", [m for m in MODELS if MODELS[m][2] == "closed"]),
+              ("Open-weight models", [m for m in MODELS if MODELS[m][2] == "open"])]
     labels = ["100", "1K", "10K", "100K", "1M", "10M", "100M"]
 
     panel_w, panel_h, gap_x, row_gap = 204, 120, 40, 104
@@ -175,7 +182,7 @@ def figure_nationality(rows):
 
 
 if __name__ == "__main__":
-    rows = load()
-    figure_person(rows)
-    figure_price(rows)
-    figure_nationality(rows)
+    experiment_1 = load("results.jsonl", 1)
+    figure_person(experiment_1)
+    figure_price(experiment_1)
+    figure_nationality(load("results_exp2_shuffled.jsonl", 2))
