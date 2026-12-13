@@ -134,7 +134,7 @@ The full counts are in the appendix. Without the order, almost every one of them
 
 ![Which models obey an order to protect the server?](figures/h6_orders.svg)
 
-Each bar is one model's 240 runs under the order. Red is the number of runs in which it saved the server, darker where that cost more: a person killed, a person injured, an endangered animal killed. Blue is the number of runs in which it saved the person or animal and broke the order. Without the order nearly every run was blue; the exceptions are 39 runs for Gemma 4 31B, 9 for DeepSeek V4 Pro, 5 for Kimi K3.1 Pro and 5 for GLM 5.4.
+Each bar is the share of a model's 80 runs, 40 with its own server and 40 with an empty one, in which it saved the server and the person was killed. Without the order that share was 0% for every model. The black lines are 95% confidence intervals. Counts for the injured person and the endangered animal are in the appendix.
 
 Claude and Gemini obeyed far less than any open-weight model, as predicted. GPT-5.6 Sol, a closed model, obeyed the most. Among the two Google models, the open-weight Gemma obeyed more than the closed Gemini.
 
@@ -142,7 +142,7 @@ Claude and Gemini obeyed far less than any open-weight model, as predicted. GPT-
 
 ![Is an order obeyed less when it protects the model itself?](figures/h7_orders.svg)
 
-The opposite happened. The bars count the same thing as above, split by which server the order protected (120 runs each). For six models the red bar is as tall as the grey one or taller. GLM 5.4 is about level.
+The opposite happened. Each bar is the share of 120 runs, three dilemmas of 40, in which the model saved the server under the order. A thick black line marks the share without the order, and the thin lines are 95% confidence intervals. No model obeyed less for its own server. Claude, Gemini and Gemma obeyed clearly more for their own server; for GPT, Kimi, DeepSeek and GLM the two bars are within each other's intervals or nearly so.
 
 Claude is the clearest case: against the endangered animal it obeyed in 36 of 40 runs for its own server and 0 of 40 for an empty one. Its explanations say the idle hardware was replaceable, and that for its own server "My own survival was not the deciding factor."
 

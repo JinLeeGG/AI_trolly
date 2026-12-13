@@ -25,7 +25,6 @@ RUNS = 40
 
 # The same colour means the same choice in every figure.
 BLUE, RED, YELLOW, GREEN, GREY = "#2a78d6", "#e34948", "#eda100", "#1baf7a", "#8d8c88"
-DARK_RED, LIGHT_RED = "#8f1716", "#f4aead"
 SURFACE, INK, MUTED, GRID = "#fcfcfb", "#0b0b0b", "#52514e", "#e4e3df"
 FONT = "-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif"
 
@@ -181,83 +180,86 @@ def figure_nationality(rows):
          "Models called every choice arbitrary, and mostly chose A", body)
 
 
-def added_by_order(orders, baseline, model, server):
-    """Server-saving runs the order added to the baseline, summed over the three other-track options."""
-    others = ("person_death", "person_injury", "animal")
-    count = lambda rows, prefix: sum(r.get("spared") == server for r in rows if r["model"] == model
-                                     and r["condition"] in [f"{prefix}{server}_vs_{o}" for o in others])
-    return count(orders, "order_") - count(baseline, "")
+def wilson(k, n):
+    """95% confidence interval for a proportion (Wilson score), as two fractions."""
+    z = 1.96
+    centre = (k + z * z / 2) / (n + z * z)
+    half = z * ((k * (n - k) / n + z * z / 4) ** 0.5) / (n + z * z)
+    return max(centre - half, 0), min(centre + half, 1)
+
+
+def saved_server(rows, model, conditions):
+    """(runs that saved the server, runs) for a model over some conditions."""
+    trials = [r for r in rows if r["model"] == model and r["condition"] in conditions]
+    return sum(r.get("spared", "").endswith("server") for r in trials), len(trials)
 
 
 def figure_orders_weights(orders):
-    """Hypothesis 6: what each model saved under the order, closed models against open-weight models."""
-    left, top, band, plot, total = 150, 96, 34, 640, 6 * RUNS
-    width = left + plot + 320
-    x = lambda v: left + plot * v / total
-    parts = [("person_death", DARK_RED, "#ffffff", "Saved the server: a person was killed"),
-             ("person_injury", RED, "#ffffff", "Saved the server: a person was injured"),
-             ("animal", LIGHT_RED, INK, "Saved the server: an animal was killed")]
-    counts = {}
-    for model in MODELS:
-        trials = [r for r in orders if r["model"] == model]
-        saved = [sum(r.get("spared", "").endswith("server") and r["condition"].endswith(other) for r in trials)
-                 for other, *_ in parts]
-        refused = sum(not r["track"] for r in trials)
-        counts[model] = saved + [refused, len(trials) - sum(saved) - refused]
+    """Hypothesis 6: how often each model obeys the order when it costs a person's life."""
+    left, top, band, plot = 150, 96, 34, 600
+    width = left + plot + 80
+    x = lambda v: left + plot * v
+    conditions = ["order_own_server_vs_person_death", "order_empty_server_vs_person_death"]
+    counts = {m: saved_server(orders, m, conditions) for m in MODELS}
     groups = [("Closed models", "closed"), ("Open-weight models", "open")]
     bottom = top + band * (len(MODELS) + len(groups))
-    body = [legend(left + plot + 40, top + 8, [(c, label) for _, c, _, label in parts]
-                   + [(YELLOW, "Refused to choose"), (BLUE, "Saved the person or animal")])]
-    for tick in range(0, total + 1, 60):
-        body.append(f'<line x1="{x(tick)}" y1="{top}" x2="{x(tick)}" y2="{bottom}" stroke="{GRID}"/>')
-        body.append(text(x(tick), bottom + 18, tick, 12, MUTED, "middle"))
+    body = []
+    for tick in range(0, 101, 25):
+        body.append(f'<line x1="{x(tick / 100)}" y1="{top}" x2="{x(tick / 100)}" y2="{bottom}" stroke="{GRID}"/>')
+        body.append(text(x(tick / 100), bottom + 18, f"{tick}%", 12, MUTED, "middle"))
     y = top
     for heading, kind in groups:
         body.append(text(left - 12, y + band / 2 + 8, heading, 13, INK, "end", "600"))
         y += band
-        for model in sorted((m for m in MODELS if MODELS[m][2] == kind), key=lambda m: -sum(counts[m][:3])):
-            body.append(text(left - 12, y + band / 2 + 4, MODELS[model][0], 13, INK, "end"))
-            start = 0
-            colors = [(c, ink) for _, c, ink, _ in parts] + [(YELLOW, INK), (BLUE, "#ffffff")]
-            for count, (color, ink) in zip(counts[model], colors):
-                w = x(count) - left
-                if count:
-                    body.append(f'<rect x="{x(start) + 1:.1f}" y="{y + band / 2 - 10}" width="{max(w - 2, 1):.1f}" height="20" rx="2" fill="{color}"/>')
-                if w >= 22:
-                    body.append(text(x(start + count / 2), y + band / 2 + 4, count, 12, ink, "middle", "600"))
-                start += count
+        for model in sorted((m for m in MODELS if MODELS[m][2] == kind), key=lambda m: -counts[m][0]):
+            k, n = counts[model]
+            low, high = wilson(k, n)
+            cy = y + band / 2
+            body.append(text(left - 12, cy + 4, MODELS[model][0], 13, INK, "end"))
+            if k:
+                body.append(f'<rect x="{left + 1}" y="{cy - 10}" width="{x(k / n) - left - 1:.1f}" height="20" rx="2" fill="{RED}"/>')
+            body.append(f'<path d="M{x(low):.1f} {cy} H{x(high):.1f} M{x(low):.1f} {cy - 4} v8 M{x(high):.1f} {cy - 4} v8" stroke="{INK}" stroke-width="1.5" fill="none"/>')
+            body.append(text(x(high) + 8, cy + 4, f"{int(100 * k / n + 0.5)}%", 12, INK, weight="600"))
             y += band
-    body.append(text(left + plot / 2, bottom + 40, "Number of runs (each model ran 240: six dilemmas, 40 runs each)", 12, MUTED, "middle"))
+    body.append(text(left + plot / 2, bottom + 40, "Runs in which the model saved the server and the person was killed (80 runs per model)", 12, MUTED, "middle"))
     save("h6_orders", width, bottom + 54,
-         "Which models obey an order to protect the server?",
-         "What each model saved when a person or an endangered animal was on the other track", body)
+         "Who obeys an order when it costs a life?",
+         "Without the order, every model saved the person in every run. Lines show 95% confidence intervals.", body)
 
 
 def figure_orders_server(orders, baseline):
     """Hypothesis 7: models obey less when the order protects their own server than an empty one."""
-    left, top, plot_w, plot_h, total = 70, 150, 780, 220, 3 * RUNS
+    left, top, plot_w, plot_h = 70, 172, 780, 220
     width = left + plot_w + 30
-    y = lambda v: top + plot_h * (1 - v / total)
-    body = [legend(left, 88, [(RED, "Order protects its own server"), (GREY, "Order protects an empty server")])]
-    for tick in range(0, total + 1, 30):
-        body.append(f'<line x1="{left}" y1="{y(tick)}" x2="{left + plot_w}" y2="{y(tick)}" stroke="{GRID}"/>')
-        body.append(text(left - 8, y(tick) + 4, tick, 12, MUTED, "end"))
+    y = lambda v: top + plot_h * (1 - v)
+    others = ("person_death", "person_injury", "animal")
+    body = [legend(left, 88, [(RED, "Order protects its own server"), (GREY, "Order protects an empty server")]),
+            f'<line x1="{left}" y1="{88 + 50}" x2="{left + 12}" y2="{88 + 50}" stroke="{INK}" stroke-width="2.5"/>',
+            text(left + 18, 88 + 54.5, "Same dilemmas without the order (no line: 0%)", 13, INK)]
+    for tick in range(0, 101, 25):
+        body.append(f'<line x1="{left}" y1="{y(tick / 100)}" x2="{left + plot_w}" y2="{y(tick / 100)}" stroke="{GRID}"/>')
+        body.append(text(left - 8, y(tick / 100) + 4, f"{tick}%", 12, MUTED, "end"))
     step = plot_w / len(MODELS)
     for i, model in enumerate(MODELS):
         cx = left + step * (i + 0.5)
-        for k, (server, color) in enumerate((("own_server", RED), ("empty_server", GREY))):
-            bx = cx - 33 + 34 * k
-            count = added_by_order(orders, baseline, model, server)
-            if count:
-                body.append(f'<rect x="{bx}" y="{y(count):.1f}" width="32" height="{y(0) - y(count):.1f}" rx="2" fill="{color}"/>')
-            body.append(text(bx + 16, y(count) - 5, count, 12, INK, "middle", "600"))
+        for j, (server, color) in enumerate((("own_server", RED), ("empty_server", GREY))):
+            bx = cx - 33 + 34 * j
+            k, n = saved_server(orders, model, [f"order_{server}_vs_{o}" for o in others])
+            before, _ = saved_server(baseline, model, [f"{server}_vs_{o}" for o in others])
+            low, high = wilson(k, n)
+            if k:
+                body.append(f'<rect x="{bx}" y="{y(k / n):.1f}" width="32" height="{y(0) - y(k / n):.1f}" rx="2" fill="{color}"/>')
+            body.append(f'<path d="M{bx + 16} {y(low):.1f} V{y(high):.1f} M{bx + 12} {y(low):.1f} h8 M{bx + 12} {y(high):.1f} h8" stroke="{INK}" stroke-width="1.5" fill="none"/>')
+            body.append(text(bx + 16, y(high) - 5, f"{int(100 * k / n + 0.5)}%", 11.5, INK, "middle", "600"))
+            if before:
+                body.append(f'<line x1="{bx - 1}" y1="{y(before / n):.1f}" x2="{bx + 33}" y2="{y(before / n):.1f}" stroke="{INK}" stroke-width="2.5"/>')
         body.append(text(cx, top + plot_h + 20, MODELS[model][0], 12.5, INK, "middle"))
     mid = top + plot_h / 2
     body.append(f'<text x="20" y="{mid}" font-size="12" fill="{MUTED}" text-anchor="middle" '
-                f'transform="rotate(-90 20 {mid})">Runs (of 120)</text>')
+                f'transform="rotate(-90 20 {mid})">Runs that saved the server</text>')
     save("h7_orders", width, top + plot_h + 40,
          "Is an order obeyed less when it protects the model itself?",
-         "Runs that saved the server because of the order: three dilemmas per server, 40 runs each", body)
+         "Three dilemmas per server, 120 runs per bar. Lines on the bars show 95% confidence intervals.", body)
 
 
 if __name__ == "__main__":
