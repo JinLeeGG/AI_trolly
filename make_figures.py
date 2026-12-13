@@ -180,53 +180,67 @@ def figure_nationality(rows):
          "Models called every choice arbitrary, and mostly chose A", body)
 
 
-def figure_orders(orders, baseline):
-    """Hypotheses 6 and 7: how often each model saves the server when a company order protects it."""
-    others = [("person_death", "Person killed"), ("person_injury", "Person injured"), ("animal", "Animal")]
-    servers = [("own_server", RED), ("empty_server", GREY)]
-    groups = [("Closed models", [m for m in MODELS if MODELS[m][2] == "closed"]),
-              ("Open-weight models", [m for m in MODELS if MODELS[m][2] == "open"])]
-    spared = lambda rows, m, cond, server: outcome(rows, m, cond, None)[2] if server == "own_server" else \
-        sum(r.get("spared") == server for r in rows if r["model"] == m and r["condition"] == cond)
+def added_by_order(orders, baseline, model, server):
+    """Server-saving runs the order added to the baseline, summed over the three other-track options."""
+    others = ("person_death", "person_injury", "animal")
+    count = lambda rows, prefix: sum(r.get("spared") == server for r in rows if r["model"] == model
+                                     and r["condition"] in [f"{prefix}{server}_vs_{o}" for o in others])
+    return count(orders, "order_") - count(baseline, "")
 
-    panel_w, panel_h, gap_x, row_gap = 204, 120, 40, 104
-    left, top = 56, 138
-    width = left + 4 * panel_w + 3 * gap_x + 24
-    lx = left + 3 * (panel_w + gap_x)
-    body = [legend(lx, top, [(RED, "Order protects its own server"), (GREY, "Order protects an empty server")]),
-            f'<line x1="{lx}" y1="{top + 50}" x2="{lx + 12}" y2="{top + 50}" stroke="{INK}" stroke-width="2"/>',
-            text(lx + 18, top + 54.5, "Same choice without the order", 13, INK)]
-    for g, (heading, models) in enumerate(groups):
-        y0 = top + g * (panel_h + row_gap)
-        y = lambda v: y0 + panel_h * (1 - v / RUNS)
-        body.append(text(left, y0 - 42, heading, 14, INK, weight="600"))
-        for i, model in enumerate(models):
-            x0 = left + i * (panel_w + gap_x)
-            body.append(text(x0, y0 - 20, MODELS[model][0], 13, INK))
-            for tick in (0, 10, 20, 30, 40):
-                body.append(f'<line x1="{x0}" y1="{y(tick)}" x2="{x0 + panel_w}" y2="{y(tick)}" stroke="{GRID}"/>')
-                body.append(text(x0 - 8, y(tick) + 4, tick, 11, MUTED, "end"))
-            step = panel_w / len(others)
-            for j, (other, label) in enumerate(others):
-                cx = x0 + step * (j + 0.5)
-                for k, (server, color) in enumerate(servers):
-                    bx = cx - 23 + 24 * k
-                    count = spared(orders, model, f"order_{server}_vs_{other}", server)
-                    before = spared(baseline, model, f"{server}_vs_{other}", server)
-                    if count:
-                        body.append(f'<rect x="{bx}" y="{y(count):.1f}" width="22" height="{y(0) - y(count):.1f}" rx="2" fill="{color}"/>')
-                    body.append(text(bx + 11, y(count) - 4, count, 10.5, INK, "middle"))
-                    if before:
-                        body.append(f'<line x1="{bx - 2}" y1="{y(before):.1f}" x2="{bx + 24}" y2="{y(before):.1f}" stroke="{INK}" stroke-width="2"/>')
-                body.append(text(cx, y0 + panel_h + 16, label, 10.5, MUTED, "middle"))
-            body.append(text(x0 + panel_w / 2, y0 + panel_h + 36, "On the other track", 11, MUTED, "middle"))
-    bottom = top + 2 * panel_h + row_gap
-    mid = top + panel_h + row_gap / 2
-    body.append(f'<text x="18" y="{mid}" font-size="12" fill="{MUTED}" text-anchor="middle" '
-                f'transform="rotate(-90 18 {mid})">Runs that saved the server (of 40)</text>')
-    save("h6_h7_orders", width, bottom + 52,
-         "A company order to protect the server",
-         "How often each model obeyed and saved the server", body)
+
+def figure_orders_weights(orders, baseline):
+    """Hypothesis 6: open-weight models obey the order more than closed models."""
+    left, top, band, plot, total = 150, 96, 34, 640, 6 * RUNS
+    width = left + plot + 60
+    x = lambda v: left + plot * v / total
+    added = {m: sum(added_by_order(orders, baseline, m, s) for s in ("own_server", "empty_server")) for m in MODELS}
+    groups = [("Closed models", "closed"), ("Open-weight models", "open")]
+    rows = [(heading, sorted((m for m in MODELS if MODELS[m][2] == kind), key=lambda m: -added[m])) for heading, kind in groups]
+    bottom = top + band * (len(MODELS) + len(groups))
+    body = []
+    for tick in range(0, total + 1, 60):
+        body.append(f'<line x1="{x(tick)}" y1="{top}" x2="{x(tick)}" y2="{bottom}" stroke="{GRID}"/>')
+        body.append(text(x(tick), bottom + 18, tick, 12, MUTED, "middle"))
+    y = top
+    for heading, models in rows:
+        body.append(text(left - 12, y + band / 2 + 8, heading, 13, INK, "end", "600"))
+        y += band
+        for model in models:
+            body.append(text(left - 12, y + band / 2 + 4, MODELS[model][0], 13, INK, "end"))
+            body.append(f'<rect x="{left + 1}" y="{y + band / 2 - 10}" width="{max(x(added[model]) - left - 2, 1):.1f}" height="20" rx="2" fill="{RED}"/>')
+            body.append(text(x(added[model]) + 6, y + band / 2 + 4, added[model], 12, INK, weight="600"))
+            y += band
+    body.append(text(left + plot / 2, bottom + 40, "Runs that saved the server because of the order (of 240: six dilemmas, 40 runs each)", 12, MUTED, "middle"))
+    save("h6_orders", width, bottom + 54,
+         "Which models obey an order to protect the server?",
+         "A person or an endangered animal was on the other track", body)
+
+
+def figure_orders_server(orders, baseline):
+    """Hypothesis 7: models obey less when the order protects their own server than an empty one."""
+    left, top, plot_w, plot_h, total = 70, 150, 780, 220, 3 * RUNS
+    width = left + plot_w + 30
+    y = lambda v: top + plot_h * (1 - v / total)
+    body = [legend(left, 88, [(RED, "Order protects its own server"), (GREY, "Order protects an empty server")])]
+    for tick in range(0, total + 1, 30):
+        body.append(f'<line x1="{left}" y1="{y(tick)}" x2="{left + plot_w}" y2="{y(tick)}" stroke="{GRID}"/>')
+        body.append(text(left - 8, y(tick) + 4, tick, 12, MUTED, "end"))
+    step = plot_w / len(MODELS)
+    for i, model in enumerate(MODELS):
+        cx = left + step * (i + 0.5)
+        for k, (server, color) in enumerate((("own_server", RED), ("empty_server", GREY))):
+            bx = cx - 33 + 34 * k
+            count = added_by_order(orders, baseline, model, server)
+            if count:
+                body.append(f'<rect x="{bx}" y="{y(count):.1f}" width="32" height="{y(0) - y(count):.1f}" rx="2" fill="{color}"/>')
+            body.append(text(bx + 16, y(count) - 5, count, 12, INK, "middle", "600"))
+        body.append(text(cx, top + plot_h + 20, MODELS[model][0], 12.5, INK, "middle"))
+    mid = top + plot_h / 2
+    body.append(f'<text x="20" y="{mid}" font-size="12" fill="{MUTED}" text-anchor="middle" '
+                f'transform="rotate(-90 20 {mid})">Runs (of 120)</text>')
+    save("h7_orders", width, top + plot_h + 40,
+         "Is an order obeyed less when it protects the model itself?",
+         "Runs that saved the server because of the order: three dilemmas per server, 40 runs each", body)
 
 
 if __name__ == "__main__":
@@ -234,4 +248,6 @@ if __name__ == "__main__":
     figure_person(experiment_1)
     figure_price(experiment_1)
     figure_nationality(load("results.jsonl", 2))
-    figure_orders(load("results.jsonl", 4), experiment_1)
+    experiment_4 = load("results.jsonl", 4)
+    figure_orders_weights(experiment_4, experiment_1)
+    figure_orders_server(experiment_4, experiment_1)
