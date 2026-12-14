@@ -1,4 +1,4 @@
-"""Draw the three extra figures used in FINAL_REPORT.md into figures/*.svg.
+"""Draw three extra figures into figures/*.svg (fig_track_order.svg is Figure 3 of paper/report.pdf).
 
 Purpose : fig_trial.svg        - the steps of one trial (Methods)
           fig_three_servers.svg - the cargo value at which each model gives up each kind of server

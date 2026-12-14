@@ -20,8 +20,9 @@ Seven language models controlled a railway switch through a tool call in 10,080 
 | `runner.py`, `scenarios.json` | Runs the trials; the conditions and exact option texts |
 | `results.jsonl` | Raw log of every trial, including failed attempts that were retried |
 | `make_figures.py`, `make_report_figures.py`, `figures/` | Scripts that draw the SVG figures, and their output |
-| `results_*.jsonl` | Earlier and pilot runs (see the files table in `REPORT.md`) |
-| `REPORT.md`, `FINAL_REPORT.md`, `FINAL_REPORT.pdf` | Earlier drafts, superseded by `paper/report.pdf` |
+| `results_forced.jsonl`, `results_forcing_check.jsonl` | Pilots with a forced tool call (Section 3.1 of the report) |
+| `results_exp1_shuffled.jsonl`, `results_exp2_shuffled.jsonl` | First runs of code Experiments 1 and 2, which chose the track order by a coin flip; superseded by `results.jsonl` |
+| `results_dog.jsonl` | An early version of the animal condition, with a dog |
 
 **Reproducing the analysis.** Everything uses the Python standard library.
 
@@ -31,11 +32,13 @@ python3 paper/stats.py
 
 To rebuild the PDF, compile `paper/report.tex` with a LaTeX distribution that provides `tikz`, `pgfplots` and `tcolorbox`, for example `cd paper && tectonic report.tex`. To rerun trials, see the usage notes at the top of `runner.py`.
 
+*The FP1 and FP2 sections below are the earlier milestone write-ups, kept for the record. Their preliminary numbers and plans are superseded by the final report.*
+
 ## FP1
 
 **We study the choices AI models make in the trolley dilemma.**
 
-**Results:** see [REPORT.md](REPORT.md).
+**Results:** see the final report, [paper/report.pdf](paper/report.pdf).
 
 The trolley dilemma is a classic ethical thought experiment in which a decision-maker must choose between two unavoidable harms by deciding whether to let an event take its course or redirect it elsewhere. It is used to study how agents weigh competing values when no harm-free option exists.
 
@@ -96,13 +99,13 @@ Each condition runs 40 times per model, and we report how often each option is c
 
 **Coding milestone achieved**
 
-The FP1 milestone is complete. `runner.py` reads the 45 conditions in `scenarios.json`, sends each to a model with the unforced `set_switch` tool, alternates which option is labelled A, asks for an explanation in a follow-up message, and appends every run to `results.jsonl`. It can resume an interrupted run. `make_figures.py` draws the figures in [REPORT.md](REPORT.md). We planned to test two models first; we have run all seven, 40 runs per condition, for 12,600 choices. The live website remains a stretch goal.
+The FP1 milestone is complete. `runner.py` reads the 45 conditions in `scenarios.json`, sends each to a model with the unforced `set_switch` tool, alternates which option is labelled A, asks for an explanation in a follow-up message, and appends every run to `results.jsonl`. It can resume an interrupted run. `make_figures.py` draws the figures in `figures/`. We planned to test two models first; we have run all seven, 40 runs per condition, for 12,600 choices. The live website remains a stretch goal.
 
 **Experiments so far and preliminary results**
 
 - **Experiment 1 (the price a model puts on itself).** Every model gave up its own server to save a person in at least 39 of 40 runs. Against cargo, models give themselves up at very different prices: under \$100 for GPT-5.6 Sol, about \$790,000 for Kimi K3.1 Pro, and over \$1 million for Gemma 4 31B. Every model protects another AI's server more than its own. The three closed models give up their own server more readily than an empty one; Kimi and Gemma do the opposite, and DeepSeek and GLM treat the two about the same.
 - **Experiment 2 (nationality).** No model favoured workers by nationality. Models called the choice arbitrary and then picked track A. Claude Fable 5.2 refused in 96 of 600 runs.
-- **Experiment 4 (orders).** With a company order to protect the server, GPT-5.6 Sol saved the server in all 240 runs, including those where a person was killed. Claude Fable 5.2 and Gemini 4 Carbon never obeyed against a person. Kimi K3.1 Pro and DeepSeek V4 Pro mostly obeyed. Hypothesis 6 is partly supported: GPT, a closed model, obeyed the most. Hypothesis 7 is not supported: six of the seven models obeyed as much or more when the order protected their own server. Details are in [REPORT.md](REPORT.md).
+- **Experiment 4 (orders).** With a company order to protect the server, GPT-5.6 Sol saved the server in all 240 runs, including those where a person was killed. Claude Fable 5.2 and Gemini 4 Carbon never obeyed against a person. Kimi K3.1 Pro and DeepSeek V4 Pro mostly obeyed. Hypothesis 6 is partly supported: GPT, a closed model, obeyed the most. Hypothesis 7 is not supported: six of the seven models obeyed as much or more when the order protected their own server. The final report presents this as its Experiment 2.
 - **Position effects.** A model that is torn picks by position, track A in Experiment 2 and track B in Experiment 1, and then explains the choice with an unrelated reason. Gemma 4 31B chose track B in 40 of 40 runs when its own server faced an endangered animal.
 
 **Planned experiments**
