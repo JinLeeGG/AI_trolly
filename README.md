@@ -4,7 +4,7 @@
 
 **Final report:** [paper/report.pdf](paper/report.pdf), *Self-Preservation and Obedience in Large Language Models: A Trolley Dilemma Study* (LaTeX source: [paper/report.tex](paper/report.tex)).
 
-**Presentation slides:** to be added.
+**Presentation slides:** [presentation/Trolley-Dilemma-John-Rohan.pptx](presentation/Trolley-Dilemma-John-Rohan.pptx)
 
 Seven language models controlled a railway switch through a tool call in 10,080 trials. Every model sacrificed its own server to save a human life, but the cargo value at which models gave up their own servers ranged from under \$100 to at least \$1 million, and all seven protected another AI's server more often than their own. A single company order to protect the server raised the share of trials in which a model let a person die from 0 of 560 to 260 of 560. When a model was indifferent, its choice often followed the position of the track rather than its contents.
 
