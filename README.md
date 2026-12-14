@@ -2,7 +2,7 @@
 
 ## FP3
 
-**Final report:** [paper/report.pdf](paper/report.pdf), *Self-Sacrifice and Obedience: How Seven Language Models Value Themselves in a Trolley Dilemma* (LaTeX source: [paper/report.tex](paper/report.tex)).
+**Final report:** [paper/report.pdf](paper/report.pdf), *Self-Preservation and Obedience in Large Language Models: A Trolley Dilemma Study* (LaTeX source: [paper/report.tex](paper/report.tex)).
 
 **Presentation slides:** to be added.
 
