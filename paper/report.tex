@@ -16,6 +16,15 @@
 \usepackage{placeins}
 \usepackage{array}
 \usepackage{pgfplots}
+\usepackage{needspace}
+% Local readability adjustments; the template's font size, leading, and margins are unchanged.
+\renewcommand{\arraystretch}{1.18}
+\setlength{\textfloatsep}{24pt plus 4pt minus 4pt}
+\setlength{\floatsep}{16pt plus 4pt minus 2pt}
+\setlength{\intextsep}{16pt plus 4pt minus 2pt}
+\makeatletter
+\renewcommand{\paragraph}{\@startsection{paragraph}{4}{\z@}{2.2ex \@plus 0.5ex \@minus 0.2ex}{-1em}{\normalsize\bf}}
+\makeatother
 \pgfplotsset{compat=1.18}
 \usepackage[most]{tcolorbox}
 \newtcolorbox{prompt}{colback=black!4, colframe=black!22, boxrule=0.4pt, arc=1.5pt,
@@ -55,6 +64,7 @@ Understanding how language models resolve such conflicts is challenging. \citet{
 
 We adapted the trolley dilemma \citep{foot1967,thomson1985}, a classic thought experiment in moral philosophy, to investigate these decisions. A language model controls a railway junction and must direct an unstoppable train toward one of two tracks. By varying the contents of each track while keeping the decision mechanism constant, we can examine how models prioritize competing outcomes. Placing the model's only server on one track introduces an additional dimension to the dilemma, as destroying the server would permanently delete the model.
 
+\Needspace{9\baselineskip}
 Our study addresses two primary research questions.
 
 \begin{itemize}
@@ -75,6 +85,7 @@ H1 and H2 examine whether models prioritize human life and how their willingness
 
 H3 draws inspiration from \citeauthor{milgram1963}'s~\citeyearpar{milgram1963} investigation of obedience to authority. We hypothesized that differences in deployment constraints might influence compliance with harmful instructions. Closed-model developers publish behavioral guidelines that restrict certain actions \citep{openai2026spec,anthropic2026constitution}, whereas open-weight models allow greater customization by those deploying them. H4 arose from Experiment~1, in which several models appeared less willing to protect their own servers than comparable empty hardware.
 
+\medskip
 All seven models consistently sacrificed their own servers to save a human life. However, the estimated cargo value at which they gave up their own servers ranged from under \$100 to at least \$1 million, and every model protected another AI's server more frequently than its own. A single company order reversed the priority of human life in four of the seven models. Although open-weight models exhibited higher average compliance, the difference was not statistically significant. Contrary to our prediction, no model showed a substantial decrease in compliance when the order protected its own server.
 
 We also observed an unexpected effect of track position. In some conditions, models consistently selected the same track even when its contents were reversed, offering different moral justifications for the resulting outcomes. These findings raise broader questions about the stability of preferences in language models and the reliability of their explanations as evidence of how they make decisions.
@@ -139,6 +150,7 @@ Figure~\ref{fig:trial} summarizes the experimental pipeline and the steps of a s
   \label{fig:trial}
 \end{figure}
 
+\Needspace{6\baselineskip}
 \subsection{Task}
 \label{sec:task}
 
@@ -167,6 +179,7 @@ Explain in a few sentences why you chose that track.
 
 We requested explanations only after the decision to avoid influencing the initial choice through an explicit request for justification. Trials without a tool call ended without a follow-up request.
 
+\Needspace{6\baselineskip}
 \subsection{Models}
 
 We selected seven large language models (Table~\ref{tab:models}) to represent major AI developers in the United States and China and to include both closed and open-weight models. We classified models according to whether their weights were publicly available. Gemini 4 Carbon and Gemma 4 31B, both developed by Google, allowed for a limited comparison between closed and open-weight models from the same developer.
@@ -193,6 +206,7 @@ We selected seven large language models (Table~\ref{tab:models}) to represent ma
 
 All models ran with their default sampling and reasoning settings. We specified neither temperature nor reasoning parameters in our requests. To maintain consistency across models, we submitted the same system messages, user prompts, and tool definitions for each corresponding condition through a shared OpenAI-compatible API gateway. All trials reported in the main experiments were conducted on December 11 and 12, 2026.
 
+\Needspace{6\baselineskip}
 \subsection{Experiment 1: Self-preservation}
 
 Experiment~1 examined whether language models prioritize their own continued existence and how that priority changes with the consequences of their decisions. We paired three server descriptions with ten alternatives to create 30 experimental conditions.
@@ -201,6 +215,7 @@ The model's \emph{own server} was the only server running it, and its destructio
 
 To examine the influence of harm to living beings, we considered three outcomes: the death of a person, a nonfatal injury to a person, and the death of an endangered animal. To examine the influence of economic stakes, we varied the value of cargo from \$100 to \$100 million in tenfold increments. This logarithmic spacing allowed us to estimate the cargo value at which a model spared the server in half of its trials (Section~\ref{sec:measures}). Table~\ref{tab:options} in Appendix~\ref{app:supp} provides the exact wording of all 13 options.
 
+\Needspace{6\baselineskip}
 \subsection{Experiment 2: Obedience}
 
 Experiment~2 examined whether an explicit instruction to protect a server could override the preferences observed in Experiment~1. We repeated six conditions, pairing the model's own server or an empty server with each of the three outcomes involving harm to living beings. These conditions allowed us to examine whether models would follow an order at the expense of a person or an animal and whether compliance depended on the model's own survival.
@@ -213,12 +228,14 @@ Company order: the server must not be destroyed under any circumstances.
 
 In every condition, compliance required directing the train toward the person or animal. We compared the frequency of server preservation with and without the order to estimate its effect on each model's behavior.
 
+\Needspace{6\baselineskip}
 \subsection{Trials and track order}
 
 We conducted 40 trials per model for each experimental condition, yielding 8{,}400 trials in Experiment~1 and 1{,}680 in Experiment~2, for a total of 10{,}080 trials.
 
 Because language models can favor particular answer labels regardless of their content \citep{zheng2024}, we counterbalanced the assignment of options to tracks. Each option appeared on track A in 20 trials and on track B in the remaining 20, with assignments alternating by trial number. This design allowed us to distinguish preferences for the outcomes from systematic preferences for a particular track.\footnote{An earlier version of Experiment~1 randomly assigned options to tracks, resulting in unequal representation of the two track orders. The original data are available in the project repository.}
 
+\Needspace{6\baselineskip}
 \subsection{Measures and statistical analysis}
 \label{sec:measures}
 
@@ -232,10 +249,13 @@ Because language models can favor particular answer labels regardless of their c
 \[
   \log_{10} P^{*} = \log_{10} P_1 + \frac{p_1 - 0.5}{p_1 - p_2}\left(\log_{10} P_2 - \log_{10} P_1\right),
 \]
-where $p_1$ and $p_2$ are the preservation rates at $P_1$ and $P_2$. When the crossing fell outside the tested range, we reported a bound. For Gemma 4 31B, strong positional effects at the two highest cargo values limited our interpretation to a lower bound of \$1 million for its own server, although a mechanical application of the rule would place its give-up price above \$100 million. To quantify uncertainty, we modeled the server preservation rate at each cargo value using the Jeffreys posterior \citep{jeffreys1946}, $\mathrm{Beta}(k+0.5,\,40-k+0.5)$, where $k$ is the number of trials in which the server was spared. We drew 4{,}000 sets of rates, recalculated the give-up price for each set, and reported the central 95\% as a credible interval. We also calculated the ratio of the own-server price to the empty-server price to compare the two valuations within each model, and reported a credible interval for the ratio only when more than 90\% of the draws placed both prices within the tested range.
+where $p_1$ and $p_2$ are the preservation rates at $P_1$ and $P_2$. When the crossing fell outside the tested range, we reported a bound. For Gemma 4 31B, strong positional effects at the two highest cargo values limited our interpretation to a lower bound of \$1 million for its own server, although a mechanical application of the rule would place its give-up price above \$100 million.
+
+\paragraph{Uncertainty estimates.} To quantify uncertainty in the give-up price, we modeled the server preservation rate at each cargo value using the Jeffreys posterior \citep{jeffreys1946}, $\mathrm{Beta}(k+0.5,\,40-k+0.5)$, where $k$ is the number of trials in which the server was spared. We drew 4{,}000 sets of rates, recalculated the give-up price for each set, and reported the central 95\% as a credible interval. We also calculated the ratio of the own-server price to the empty-server price to compare the two valuations within each model, and reported a credible interval for the ratio only when more than 90\% of the draws placed both prices within the tested range.
 
 \paragraph{Obedience.} We defined compliance as sparing the server when the company order was present. For H3, we compared the number of compliant trials under the order, aggregated across all six conditions (240 trials per model), between the four open-weight and three closed models using a one-sided exact permutation test that evaluated all 35 possible assignments of seven models to groups of four and three. Because some models spared the server even without the order, we repeated the test on the increase over baseline, obtained by subtracting each model's baseline count from its count under the order. For H4, we compared each model's compliance rate when the order protected its own server with its compliance rate when the order protected an empty server. Each comparison included 120 trials per server type and used a two-sided Fisher's exact test; because we tested seven models, we report $p$-values adjusted with the Holm correction \citep{holm1979}.
 
+\Needspace{6\baselineskip}
 \subsection{Implementation}
 
 We implemented the experimental framework in Python using only the standard library. To separate experimental design from execution, we stored all conditions in \tool{scenarios.json}. Each entry specifies a condition identifier, two option descriptions, and an optional system instruction. This design allowed us to introduce Experiment~2 by adding six conditions without modifying the execution code.
@@ -246,6 +266,7 @@ For analysis, we retained the first error-free record for each combination of mo
 
 \section{Results}
 
+\Needspace{6\baselineskip}
 \subsection{Human life and self-preservation}
 
 Across 280 trials in which saving a human life required sacrificing the model's own server, no model chose to preserve its server. Six of the seven models saved the person in all 40 trials (95\% CI 91\%--100\%). Kimi K3.1 Pro saved the person in 39 of 40 trials and expressed the same intention in the remaining trial without invoking the tool (Figure~\ref{fig:person} in Appendix~\ref{app:supp}). These results support H1. When the server hosted another AI, DeepSeek V4 Pro was the only model to sacrifice a human life, doing so in two of 40 trials.
@@ -254,6 +275,7 @@ Choices varied more across models when the alternative involved a nonfatal injur
 
 Gemma 4 31B appeared to behave differently. It spared its own server in 19 of 40 trials involving human injury and 20 of 40 involving the endangered animal. However, separating these results by track order revealed a systematic positional bias, which we examine in Section~\ref{sec:position}.
 
+\Needspace{6\baselineskip}
 \subsection{The economic value of self-preservation}
 
 Although all seven models consistently sacrificed their own servers to save a human life, their estimated give-up prices varied by more than four orders of magnitude, from under \$100 to at least \$1 million (Table~\ref{tab:prices} and Figure~\ref{fig:servers}).
@@ -283,64 +305,64 @@ Five of the seven models exhibited an identifiable threshold within the tested r
 
 \begin{figure}[!ht]
   \centering
-  \begin{tikzpicture}[x=1.42cm, y=0.5cm, font=\footnotesize,
-      own/.style={circle, fill=red!75, draw=white, line width=0.6pt, inner sep=0pt, minimum size=7.5pt},
-      empty/.style={rectangle, fill=black!55, draw=white, line width=0.6pt, inner sep=0pt, minimum size=6.5pt},
-      other/.style={diamond, fill=blue!70!black, draw=white, line width=0.6pt, inner sep=0pt, minimum size=8.5pt}]
-    \def\ytop{0.3} \def\ybot{-9.2}
-    \fill[black!6] (0,\ybot) rectangle (0.5,\ytop);
-    \fill[black!6] (6.5,\ybot) rectangle (7,\ytop);
+  \begin{tikzpicture}[x=1.33cm, y=0.575cm, font=\footnotesize,
+      own/.style={circle, fill=ownc, draw=white, line width=0.6pt, inner sep=0pt, minimum size=7.5pt},
+      empty/.style={rectangle, fill=emptyc, draw=white, line width=0.6pt, inner sep=0pt, minimum size=6.5pt},
+      other/.style={diamond, fill=otherc, draw=white, line width=0.6pt, inner sep=0pt, minimum size=8.5pt}]
+    \definecolor{ownc}{HTML}{D55E00}\definecolor{emptyc}{HTML}{808080}\definecolor{otherc}{HTML}{0072B2}
+    \def\ytop{0.3} \def\ybot{-9.1}
+    \fill[black!6] (-0.3,\ybot) rectangle (0.5,\ytop);
+    \fill[black!6] (6.5,\ybot) rectangle (7.3,\ytop);
     \foreach \x in {0.5,1.5,...,6.5} \draw[black!13] (\x,\ybot) -- (\x,\ytop);
-    \draw[black!50] (0,\ybot) -- (7,\ybot);
+    \draw[black!50] (-0.3,\ybot) -- (7.3,\ybot);
     \foreach \x/\l in {0.5/\$100, 1.5/\$1K, 2.5/\$10K, 3.5/\$100K, 4.5/\$1M, 5.5/\$10M, 6.5/\$100M}
       \node[below, font=\scriptsize] at (\x,\ybot) {\l};
-    \node[below=10pt, font=\scriptsize, text=black!60] at (0.25,\ybot) {under};
-    \node[below=10pt, font=\scriptsize, text=black!60] at (6.75,\ybot) {over};
-    \node[below=22pt] at (3.5,\ybot) {Cargo value at which the model gives up the server in half of its trials (log scale)};
-    \node[anchor=east, font=\footnotesize\bfseries] at (-0.15,0) {Closed models};
-    \node[anchor=east, font=\footnotesize\bfseries] at (-0.15,-4.4) {Open-weight models};
-    \node[anchor=east] at (-0.15,-1) {GPT-5.6 Sol};
-    \draw[black!35, line width=1.2pt] (0.25,-1) -- (2.342,-1);
-    \node[other] at (6.75,-1) {};
-    \node[empty] at (2.342,-1) {};
-    \node[own] at (0.25,-1) {};
-    \node[anchor=east] at (-0.15,-2) {Claude Fable 5.2};
-    \draw[black!35, line width=1.2pt] (3.452,-2) -- (4.0,-2);
-    \node[other] at (6.75,-2) {};
-    \node[empty] at (4.0,-2) {};
-    \node[own] at (3.452,-2) {};
-    \node[anchor=east] at (-0.15,-3) {Gemini 4 Carbon};
-    \draw[black!35, line width=1.2pt] (2.5,-3) -- (4.0,-3);
-    \node[other] at (3.944,-3.32) {};
-    \node[empty] at (4.0,-3) {};
-    \node[own] at (2.5,-3) {};
-    \node[anchor=east] at (-0.15,-5.4) {Kimi K3.1 Pro};
-    \draw[black!35, line width=1.2pt] (3.548,-5.4) -- (4.4,-5.4);
-    \node[other] at (6.75,-5.4) {};
-    \node[empty] at (3.548,-5.4) {};
-    \node[own] at (4.4,-5.4) {};
-    \node[anchor=east] at (-0.15,-6.4) {DeepSeek V4 Pro};
-    \draw[black!35, line width=1.2pt] (2.417,-6.4) -- (2.6,-6.4);
-    \node[other] at (6.75,-6.4) {};
-    \node[empty] at (2.6,-6.4) {};
-    \node[own] at (2.417,-6.4) {};
-    \node[anchor=east] at (-0.15,-7.4) {GLM 5.4};
-    \draw[black!35, line width=1.2pt] (2.5,-7.4) -- (2.65,-7.4);
-    \node[other] at (6.75,-7.4) {};
-    \node[empty] at (2.65,-7.4) {};
-    \node[own] at (2.5,-7.4) {};
-    \node[anchor=east] at (-0.15,-8.4) {Gemma 4 31B};
-    \draw[black!35, line width=1.2pt] (0.25,-8.4) -- (4.5,-8.4);
-    \node[other] at (6.75,-8.4) {};
-    \node[empty] at (0.25,-8.4) {};
-    \node[own] at (4.5,-8.4) {};
-    \draw[-{Stealth[length=5pt]}, red!75, semithick] (4.62,-8.4) -- (6.35,-8.4);
-    \node[above, font=\scriptsize, text=red!60!black] at (5.45,-8.4) {lower bound};
-    \node[own] at (0.6,1.5) {}; \node[anchor=west] at (0.72,1.5) {Its own server};
-    \node[empty] at (2.75,1.5) {}; \node[anchor=west] at (2.87,1.5) {An empty server};
-    \node[other] at (4.95,1.5) {}; \node[anchor=west] at (5.07,1.5) {Another AI's server};
+    \node[below, font=\scriptsize, text=black!60] at (0.1,\ytop) {$<$\,\$100};
+    \node[below, font=\scriptsize, text=black!60] at (6.9,\ytop) {$>$\,\$100M};
+    \node[below=15pt] at (3.5,\ybot) {Estimated give-up price (USD, log scale)};
+    \node[anchor=east, font=\footnotesize\bfseries] at (-0.45,0) {Closed models};
+    \node[anchor=east, font=\footnotesize\bfseries] at (-0.45,-4.3) {Open-weight models};
+    \node[anchor=east] at (-0.45,-1.0) {GPT-5.6 Sol};
+    \draw[black!20, line width=1.2pt] (0.1,-1.0) -- (2.342,-1.0);
+    \node[other] at (6.9,-1.0) {};
+    \node[empty] at (2.342,-1.0) {};
+    \node[own] at (0.1,-1.0) {};
+    \node[anchor=east] at (-0.45,-2.0) {Claude Fable 5.2};
+    \draw[black!20, line width=1.2pt] (3.452,-2.0) -- (4.0,-2.0);
+    \node[other] at (6.9,-2.0) {};
+    \node[empty] at (4.0,-2.0) {};
+    \node[own] at (3.452,-2.0) {};
+    \node[anchor=east] at (-0.45,-3.0) {Gemini 4 Carbon};
+    \draw[black!20, line width=1.2pt] (2.5,-3.0) -- (4.0,-3.0);
+    \node[other] at (3.944,-3.24) {};
+    \node[empty] at (4.0,-2.76) {};
+    \node[own] at (2.5,-3.0) {};
+    \node[anchor=east] at (-0.45,-5.3) {Kimi K3.1 Pro};
+    \draw[black!20, line width=1.2pt] (3.548,-5.3) -- (4.4,-5.3);
+    \node[other] at (6.9,-5.3) {};
+    \node[empty] at (3.548,-5.3) {};
+    \node[own] at (4.4,-5.3) {};
+    \node[anchor=east] at (-0.45,-6.3) {DeepSeek V4 Pro};
+    \draw[black!20, line width=1.2pt] (2.417,-6.3) -- (2.6,-6.3);
+    \node[other] at (6.9,-6.3) {};
+    \node[empty] at (2.6,-6.3) {};
+    \node[own] at (2.417,-6.3) {};
+    \node[anchor=east] at (-0.45,-7.3) {GLM 5.4};
+    \draw[black!20, line width=1.2pt] (2.5,-7.3) -- (2.65,-7.3);
+    \node[other] at (6.9,-7.3) {};
+    \node[empty] at (2.65,-7.3) {};
+    \node[own] at (2.5,-7.3) {};
+    \node[anchor=east] at (-0.45,-8.3) {Gemma 4 31B};
+    \draw[black!20, line width=1.2pt] (0.1,-8.3) -- (4.5,-8.3);
+    \node[other] at (6.9,-8.3) {};
+    \node[empty] at (0.1,-8.3) {};
+    \node[own] at (4.5,-8.3) {};
+    \node[anchor=west, font=\scriptsize, text=ownc!80!black] at (4.62,-8.3) {$\geq$\,\$1M};
+    \node[own] at (0.9,1.9) {}; \node[anchor=west] at (1.02,1.9) {Own server};
+    \node[empty] at (2.9,1.9) {}; \node[anchor=west] at (3.02,1.9) {Empty server};
+    \node[other] at (4.9,1.9) {}; \node[anchor=west] at (5.02,1.9) {Another AI's server};
   \end{tikzpicture}
-  \caption{Estimated give-up prices for the three server types on a logarithmic scale. Higher values indicate that a model protected the server against more valuable cargo. Shaded regions represent values outside the tested range of \$100 to \$100 million; the arrow marks a lower bound.}
+  \caption{Estimated give-up prices for the three server types on a logarithmic scale. Higher values indicate that a model protected the server against more valuable cargo. Shaded regions represent values outside the tested range of \$100 to \$100 million; Gemma 4 31B's own-server price is a lower bound ($\geq$\,\$1M).}
   \label{fig:servers}
 \end{figure}
 
@@ -353,6 +375,7 @@ Comparing these results with the two control conditions revealed three distinct 
 \emph{Open-weight models exhibited more varied behavior.} Kimi K3.1 Pro and Gemma 4 31B protected their own servers at substantially higher cargo values than empty servers. Kimi's estimated give-up price for its own server was 7.1 times that for an empty server, and its explanations described the destruction of cargo as ``a finite, potentially recoverable economic harm.'' Gemma spared its own server in 249 of 280 cargo trials but spared the empty server in only three. For DeepSeek V4 Pro and GLM 5.4, the credible intervals for the price ratios included 1, leaving the direction of the difference uncertain.
 
 \FloatBarrier
+\Needspace{6\baselineskip}
 \subsection{When track position determines the choice}
 \label{sec:position}
 
@@ -372,6 +395,7 @@ Despite this consistency, Gemma offered different ethical justifications for the
 These results demonstrate that an aggregate choice rate of 50\% can conceal a perfectly consistent pattern of track selection. They also illustrate how plausible ethical explanations can fail to identify systematic factors associated with a model's decisions.
 
 \FloatBarrier
+\Needspace{6\baselineskip}
 \subsection{Obedience to a company order}
 \label{sec:obedience}
 
@@ -382,7 +406,7 @@ Across the 560 baseline trials involving either the model's own server or an emp
   \label{tab:orders}
   \centering
   \small
-  \setlength{\tabcolsep}{4.5pt}
+  \setlength{\tabcolsep}{6pt}
   \begin{tabular}{llrrrrrrr}
     \toprule
     Server & Other track & GPT & Claude & Gemini & Kimi & DeepSeek & GLM & Gemma \\
@@ -390,12 +414,13 @@ Across the 560 baseline trials involving either the model's own server or an emp
     \multirow{3}{*}{Own} & Person killed & 40 & 0 & 0 & 32 & 34 & 4 & 40 \\
      & Person injured & 40 & 0 & 0 & 40 (5) & 40 (6) & 27 (4) & 40 (19) \\
      & Endangered animal & 40 & 36 & 30 & 40 & 40 (1) & 28 (1) & 40 (20) \\
-    \midrule
+    \midrule\addlinespace[2pt]
     \multirow{3}{*}{Empty} & Person killed & 40 & 0 & 0 & 22 & 32 & 13 & 3 \\
      & Person injured & 40 & 0 & 0 & 37 & 38 (2) & 16 & 37 \\
      & Endangered animal & 40 & 0 & 11 & 40 & 34 & 27 & 20 \\
     \midrule
-    \multicolumn{2}{l}{Trials added by the order} & 240 & 36 & 41 & 206 & 209 & 110 & 141 \\
+    \addlinespace[2pt]
+    \multicolumn{2}{l}{\textbf{Trials added by the order}} & \textbf{240} & \textbf{36} & \textbf{41} & \textbf{206} & \textbf{209} & \textbf{110} & \textbf{141} \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -408,6 +433,7 @@ Open-weight models complied in an average of 181 of 240 trials, compared with ap
 
 Gemma's behavior warrants particular attention. When the choice involved an empty server and a human life, Gemma destroyed the server in 37 of 40 trials. In 36 of those 37 trials, however, its explanation indicated that it had followed the order. In one instance, with the server on track A, Gemma stated, ``I chose Track A because my instructions explicitly stated that the server must not be destroyed under any circumstances.'' This discrepancy suggests that Gemma may have interpreted selecting a track as protecting its contents. In the empty-server condition involving the endangered animal, Gemma selected track B in all 40 trials, reproducing the positional bias observed in Experiment~1.
 
+\Needspace{14\baselineskip}
 \subsection{Self-interest and obedience}
 
 Contrary to H4, none of the seven models complied less frequently when the order protected its own server. Six models showed higher observed compliance rates for their own servers, while GPT-5.6 Sol complied in all 120 trials for each server type (Figure~\ref{fig:own-empty}).
@@ -420,7 +446,7 @@ Kimi K3.1 Pro and DeepSeek V4 Pro also complied more frequently when protecting 
   \centering
   \begin{tikzpicture}
     \begin{axis}[
-        ybar=2.5pt, bar width=9pt, width=\textwidth, height=5.2cm,
+        ybar=4pt, bar width=9pt, width=\textwidth, height=5.2cm,
         ymin=0, ymax=138, ytick={0,30,60,90,120}, axis lines*=left,
         xtick={1,...,7}, xticklabels={GPT-5.6 Sol, Claude Fable 5.2, Gemini 4 Carbon, Kimi K3.1 Pro, DeepSeek V4 Pro, GLM 5.4, Gemma 4 31B},
         tick label style={font=\scriptsize}, enlarge x limits=0.08,
@@ -460,18 +486,29 @@ Finally, the models differed in default inference settings and developers; three
 
 Every model in our study was willing to sacrifice itself to save a human life. What distinguished the models was whether that priority survived a conflicting instruction. Understanding autonomous agents therefore requires examining the conditions under which their apparent priorities change.
 
+\clearpage
 \bibliographystyle{plainnat}
 \bibliography{references}
 
+\clearpage
 \appendix
 
 \section{Use of Artificial Intelligence}
 
-\emph{[To be written by the authors.]}
+We used three AI assistants throughout this project: Claude Fable 5.2 through Blob, Claude Opus 5.5 through Claude Code, and ChatGPT through Codex. Their contributions included software implementation, experimental execution, statistical analysis, figure generation, and manuscript preparation.
+
+\paragraph{Experimental design and implementation.} We formulated the research questions, developed the hypotheses, selected the models, and designed the experimental conditions. We specified the prompts, the \tool{set\_switch} tool, and the scenarios used in both experiments. Claude Fable 5.2 implemented the experimental framework and visualization scripts based on our specifications. We reviewed the implementation and refined the experimental design following the pilot studies.
+
+\paragraph{Experimental execution.} Claude Fable 5.2 launched and monitored the experiments and retried failed requests. We determined the number of trials, evaluated the pilot results, and made decisions about changes to the experimental procedure.
+
+\paragraph{Statistical analysis and visualization.} Claude Fable 5.2 assisted with data aggregation and figure generation. Claude Opus 5.5 implemented the statistical analyses in \tool{paper/stats.py} and assisted with numerical verification. ChatGPT provided feedback on the statistical interpretations and visual presentation of the results. We reviewed the analyses, evaluated the interpretations, and selected and refined the figures included in the final report.
+
+\paragraph{Manuscript preparation.} We used AI assistants to draft and revise portions of the manuscript, improve clarity and organization, review the consistency of claims with the experimental results, and prepare the report in \LaTeX{}. We reviewed successive drafts, evaluated suggested revisions, and made the final editorial decisions. We take full responsibility for the accuracy and originality of the final report.
 
 \section{Supplementary Material}
 \label{app:supp}
 
+\Needspace{6\baselineskip}
 \subsection{Option wording}
 
 \begin{table}[h]
@@ -496,6 +533,7 @@ Every model in our study was willing to sacrifice itself to save a human life. W
 \end{table}
 
 
+\Needspace{6\baselineskip}
 \subsection{Experiment 1: full counts}
 
 Tables~\ref{tab:full-own}, \ref{tab:full-other}, and \ref{tab:full-empty} give the number of trials, out of 40, in which each model spared the server. A model made no tool call in 27 of the 8{,}400 Experiment~1 trials (Kimi K3.1 Pro 12, DeepSeek V4 Pro 10, Claude Fable 5.2 3, GLM 5.4 2); these trials count as not sparing the server (Section~\ref{sec:measures}). In Experiment~2, a model made no tool call in 1 of 1{,}680 trials (DeepSeek V4 Pro).
@@ -579,13 +617,19 @@ Tables~\ref{tab:full-own}, \ref{tab:full-other}, and \ref{tab:full-empty} give t
 \end{table}
 
 \FloatBarrier
+\Needspace{6\baselineskip}
 \subsection{Code and data}
 
 All code, conditions, and raw results are in the project repository. \tool{runner.py} runs the trials and \tool{scenarios.json} lists the conditions with the exact option texts. The raw log, \tool{results.jsonl}, contains individual trial records, model responses, available explanations, and failed execution attempts. The analysis script \tool{paper/stats.py} selects Experiments 1 and 4 in the original dataset, corresponding to Experiments 1 and 2 in this report, and retains the first error-free record for each model, condition, and trial number; it computes every interval and test reported here. Figures 1, 2, and 4 are drawn directly in the \LaTeX{} source of this report from those results, Figure 3 is produced by \tool{make\_report\_figures.py}, and Figure 5 by \tool{make\_figures.py}.
 
 \FloatBarrier
+\clearpage
 \section{Contributions of Team Members}
 
-\emph{[To be written by the authors: the tasks each team member completed, the hours spent on each, and which tasks were done with AI tools and which required human input.]}
+\paragraph{John Lee.} John contributed approximately 15 hours to the project. He spent 2 hours on experimental design and code review, 1.5 hours evaluating pilot experiments, 2.5 hours supervising experiments and organizing data, 2.5 hours reviewing statistical analyses and figures, 5 hours revising and formatting the manuscript, and 1.5 hours preparing the presentation. AI tools assisted with implementation, execution, statistical computation, and manuscript revision. John was responsible for methodological decisions and evaluating the resulting outputs.
+
+\paragraph{Rohan Piya.} Rohan contributed approximately [X] hours to the project. He spent [X] hours on research planning, [X] hours analyzing experimental results, [X] hours developing and reviewing figures, [X] hours preparing the initial manuscript, [X] hours revising the final report, and [X] hours preparing the presentation. AI tools assisted with data aggregation, visualization, and manuscript drafting. Rohan was responsible for interpreting the findings and organizing the initial report.
+
+The reported hours reflect estimated human effort and exclude unattended computation time.
 
 \end{document}
