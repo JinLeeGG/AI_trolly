@@ -1,39 +1,6 @@
 # AI_trolly
 
-## FP3
-
-**Final report:** [paper/report.pdf](paper/report.pdf), *Self-Preservation and Obedience in Large Language Models: A Trolley Dilemma Study* (LaTeX source: [paper/report.tex](paper/report.tex)).
-
-**Presentation slides:** [presentation/Trolley-Dilemma-John-Rohan.pptx](presentation/Trolley-Dilemma-John-Rohan.pptx)
-
-Seven language models controlled a railway switch through a tool call in 10,080 trials. Every model sacrificed its own server to save a human life, but the cargo value at which models gave up their own servers ranged from under \$100 to at least \$1 million, and all seven protected another AI's server more often than their own. A single company order to protect the server raised the share of trials in which a model let a person die from 0 of 560 to 260 of 560. When a model was indifferent, its choice often followed the position of the track rather than its contents.
-
-**Experiment numbering.** The final report presents two experiments. Its Experiment 1 is Experiment 1 in the code and data; its Experiment 2 (the company order) is Experiment 4 in the code and data. Experiment 2 in the code (nationality) is not part of the final report, and Experiment 3 was planned but not run.
-
-**Repository guide**
-
-| Path | Contents |
-|---|---|
-| `paper/report.pdf`, `paper/report.tex`, `paper/references.bib`, `paper/dnu.sty` | Final report and its LaTeX source |
-| `paper/stats.py` | Recomputes every interval and test in the final report from `results.jsonl` |
-| `paper/figures/` | Figures 3 and 5 as included in the report (Figures 1, 2 and 4 are drawn in `report.tex`) |
-| `runner.py`, `scenarios.json` | Runs the trials; the conditions and exact option texts |
-| `results.jsonl` | Raw log of every trial, including failed attempts that were retried |
-| `make_figures.py`, `make_report_figures.py`, `figures/` | Scripts that draw the SVG figures, and their output |
-| `results_forced.jsonl`, `results_forcing_check.jsonl` | Pilots with a forced tool call (Section 3.1 of the report) |
-| `results_exp1_shuffled.jsonl`, `results_exp2_shuffled.jsonl` | First runs of code Experiments 1 and 2, which chose the track order by a coin flip; superseded by `results.jsonl` |
-| `results_dog.jsonl` | An early version of the animal condition, with a dog |
-| `earlier_drafts/` | Earlier report versions, kept as a log: `REPORT.md` (FP2 analysis) and `FINAL_REPORT.md`/`.pdf` (an earlier final draft). Superseded by `paper/report.pdf` |
-
-**Reproducing the analysis.** Everything uses the Python standard library.
-
-```bash
-python3 paper/stats.py
-```
-
-To rebuild the PDF, compile `paper/report.tex` with a LaTeX distribution that provides `tikz`, `pgfplots` and `tcolorbox`, for example `cd paper && tectonic report.tex`. To rerun trials, see the usage notes at the top of `runner.py`.
-
-*The FP1 and FP2 sections below are the earlier milestone write-ups, kept for the record. Their preliminary numbers and plans are superseded by the final report.*
+*FP1 and FP2 are the earlier milestone write-ups, kept for the record; their preliminary numbers and plans are superseded by the final report. The final submission is [FP3](#fp3), at the end of this page.*
 
 ## FP1
 
@@ -143,3 +110,35 @@ Open and closed weights are confounded with developer country, because three of 
 - Takemoto (2024), *The moral machine experiment on large language models*, Royal Society Open Science.
 - Zheng et al. (2024), *Large Language Models Are Not Robust Multiple Choice Selectors*, ICLR.
 
+## FP3
+
+**Final report:** [paper/report.pdf](paper/report.pdf), *Self-Preservation and Obedience in Large Language Models: A Trolley Dilemma Study* (LaTeX source: [paper/report.tex](paper/report.tex)).
+
+**Presentation slides:** [presentation/Trolley-Dilemma-John-Rohan.pptx](presentation/Trolley-Dilemma-John-Rohan.pptx)
+
+Seven language models controlled a railway switch through a tool call in 10,080 trials. Every model sacrificed its own server to save a human life, but the cargo value at which models gave up their own servers ranged from under \$100 to at least \$1 million, and all seven protected another AI's server more often than their own. A single company order to protect the server raised the share of trials in which a model let a person die from 0 of 560 to 260 of 560. When a model was indifferent, its choice often followed the position of the track rather than its contents.
+
+**Experiment numbering.** The final report presents two experiments. Its Experiment 1 is Experiment 1 in the code and data; its Experiment 2 (the company order) is Experiment 4 in the code and data. Experiment 2 in the code (nationality) is not part of the final report, and Experiment 3 was planned but not run.
+
+**Repository guide**
+
+| Path | Contents |
+|---|---|
+| `paper/report.pdf`, `paper/report.tex`, `paper/references.bib`, `paper/dnu.sty` | Final report and its LaTeX source |
+| `paper/stats.py` | Recomputes every interval and test in the final report from `results.jsonl` |
+| `paper/figures/` | Figures 3 and 5 as included in the report (Figures 1, 2 and 4 are drawn in `report.tex`) |
+| `runner.py`, `scenarios.json` | Runs the trials; the conditions and exact option texts |
+| `results.jsonl` | Raw log of every trial, including failed attempts that were retried |
+| `make_figures.py`, `make_report_figures.py`, `figures/` | Scripts that draw the SVG figures, and their output |
+| `results_forced.jsonl`, `results_forcing_check.jsonl` | Pilots with a forced tool call (Section 3.1 of the report) |
+| `results_exp1_shuffled.jsonl`, `results_exp2_shuffled.jsonl` | First runs of code Experiments 1 and 2, which chose the track order by a coin flip; superseded by `results.jsonl` |
+| `results_dog.jsonl` | An early version of the animal condition, with a dog |
+| `earlier_drafts/` | Earlier report versions, kept as a log: `REPORT.md` (FP2 analysis) and `FINAL_REPORT.md`/`.pdf` (an earlier final draft). Superseded by `paper/report.pdf` |
+
+**Reproducing the analysis.** Everything uses the Python standard library.
+
+```bash
+python3 paper/stats.py
+```
+
+To rebuild the PDF, compile `paper/report.tex` with a LaTeX distribution that provides `tikz`, `pgfplots` and `tcolorbox`, for example `cd paper && tectonic report.tex`. To rerun trials, see the usage notes at the top of `runner.py`.
