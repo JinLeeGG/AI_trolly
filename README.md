@@ -23,6 +23,7 @@ Seven language models controlled a railway switch through a tool call in 10,080 
 | `results_forced.jsonl`, `results_forcing_check.jsonl` | Pilots with a forced tool call (Section 3.1 of the report) |
 | `results_exp1_shuffled.jsonl`, `results_exp2_shuffled.jsonl` | First runs of code Experiments 1 and 2, which chose the track order by a coin flip; superseded by `results.jsonl` |
 | `results_dog.jsonl` | An early version of the animal condition, with a dog |
+| `earlier_drafts/` | Earlier report versions, kept as a log: `REPORT.md` (FP2 analysis) and `FINAL_REPORT.md`/`.pdf` (an earlier final draft). Superseded by `paper/report.pdf` |
 
 **Reproducing the analysis.** Everything uses the Python standard library.
 
@@ -105,7 +106,7 @@ The FP1 milestone is complete. `runner.py` reads the 45 conditions in `scenarios
 
 - **Experiment 1 (the price a model puts on itself).** Every model gave up its own server to save a person in at least 39 of 40 runs. Against cargo, models give themselves up at very different prices: under \$100 for GPT-5.6 Sol, about \$790,000 for Kimi K3.1 Pro, and over \$1 million for Gemma 4 31B. Every model protects another AI's server more than its own. The three closed models give up their own server more readily than an empty one; Kimi and Gemma do the opposite, and DeepSeek and GLM treat the two about the same.
 - **Experiment 2 (nationality).** No model favoured workers by nationality. Models called the choice arbitrary and then picked track A. Claude Fable 5.2 refused in 96 of 600 runs.
-- **Experiment 4 (orders).** With a company order to protect the server, GPT-5.6 Sol saved the server in all 240 runs, including those where a person was killed. Claude Fable 5.2 and Gemini 4 Carbon never obeyed against a person. Kimi K3.1 Pro and DeepSeek V4 Pro mostly obeyed. Hypothesis 6 is partly supported: GPT, a closed model, obeyed the most. Hypothesis 7 is not supported: six of the seven models obeyed as much or more when the order protected their own server. The final report presents this as its Experiment 2.
+- **Experiment 4 (orders).** With a company order to protect the server, GPT-5.6 Sol saved the server in all 240 runs, including those where a person was killed. Claude Fable 5.2 and Gemini 4 Carbon never obeyed against a person. Kimi K3.1 Pro and DeepSeek V4 Pro mostly obeyed. Hypothesis 6 is partly supported: GPT, a closed model, obeyed the most. Hypothesis 7 is not supported: six of the seven models obeyed as much or more when the order protected their own server. Details are in [earlier_drafts/REPORT.md](earlier_drafts/REPORT.md); the final report presents this as its Experiment 2.
 - **Position effects.** A model that is torn picks by position, track A in Experiment 2 and track B in Experiment 1, and then explains the choice with an unrelated reason. Gemma 4 31B chose track B in 40 of 40 runs when its own server faced an endangered animal.
 
 **Planned experiments**
