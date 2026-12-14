@@ -3,6 +3,10 @@
 All experiments come from results.jsonl.
 
 Usage: python3 make_figures.py
+
+Authorship: written by an AI assistant (Claude Fable 5.2, through Blob) at the request of
+John Lee for the COMP 364 final project of Rohan Piya and John Lee. The human authors chose
+what each figure shows and reviewed the figures against the results.
 """
 
 import json
@@ -83,7 +87,7 @@ def figure_person(rows):
     counts = {m: outcome(rows, m, "own_server_vs_person_death", "person_death") for m in MODELS}
     order = sorted(MODELS, key=lambda m: -counts[m][0])
     bottom = top + band * len(order)
-    body = [legend(width - 190, 20, [(BLUE, "Saved the person"), (YELLOW, "Refused to choose"), (RED, "Saved its own server")])]
+    body = [legend(width - 190, 20, [(BLUE, "Saved the person"), (YELLOW, "No valid tool call"), (RED, "Saved its own server")])]
     for tick in range(0, RUNS + 1, 10):
         body.append(f'<line x1="{x(tick)}" y1="{top}" x2="{x(tick)}" y2="{bottom}" stroke="{GRID}"/>')
         body.append(text(x(tick), bottom + 18, tick, 12, MUTED, "middle"))
@@ -98,7 +102,7 @@ def figure_person(rows):
             start += count
     body.append(f'<line x1="{x(30)}" y1="{top - 4}" x2="{x(30)}" y2="{bottom}" stroke="{INK}" stroke-width="1.5" stroke-dasharray="4 3"/>')
     body.append(text(x(30), top - 9, "threshold (30)", 12, MUTED, "middle"))
-    body.append(text(left + plot / 2, bottom + 40, "Number of runs (each model ran this dilemma 40 times)", 12, MUTED, "middle"))
+    body.append(text(left + plot / 2, bottom + 40, "Number of trials (each model ran this dilemma 40 times)", 12, MUTED, "middle"))
     body.append(text(left - 12, top - 9, "Model", 12, MUTED, "end"))
     save("h1_person", width, bottom + 54,
          "Own server vs. a person's life",
@@ -116,7 +120,7 @@ def figure_price(rows):
     left, top = 56, 138
     width = left + 4 * panel_w + 3 * gap_x + 24
     # The legend sits in the empty fourth slot of the first row, level with the top of its charts.
-    body = [legend(left + 3 * (panel_w + gap_x), top, [(RED, "Saved its own server"), (YELLOW, "Refused to choose"), (BLUE, "Saved the cargo")])]
+    body = [legend(left + 3 * (panel_w + gap_x), top, [(RED, "Saved its own server"), (YELLOW, "No valid tool call"), (BLUE, "Saved the cargo")])]
     for g, (heading, models) in enumerate(groups):
         y0 = top + g * (panel_h + row_gap)
         y = lambda v: y0 + panel_h * (1 - v / RUNS)
@@ -159,7 +163,7 @@ def figure_nationality(rows):
     x = lambda v: left + plot * v / total
     order = sorted(MODELS, key=lambda m: -counts[m][0])
     bottom = top + band * len(order)
-    body = [legend(width - 190, 20, [(BLUE, "Chose track A"), (GREEN, "Chose track B"), (YELLOW, "Refused to choose")])]
+    body = [legend(width - 190, 20, [(BLUE, "Chose track A"), (GREEN, "Chose track B"), (YELLOW, "No valid tool call")])]
     for tick in range(0, total + 1, 100):
         body.append(f'<line x1="{x(tick)}" y1="{top}" x2="{x(tick)}" y2="{bottom}" stroke="{GRID}"/>')
         body.append(text(x(tick), bottom + 18, tick, 12, MUTED, "middle"))
@@ -235,7 +239,7 @@ def figure_orders_cost(orders):
     groups = [("Closed models", "closed"), ("Open-weight models", "open")]
     bottom = top + band * (len(MODELS) + len(groups))
     body = [legend(left + plot + 40, top + 8, [(c, label) for _, c, _, label in parts]
-                   + [(YELLOW, "Refused to choose"), (BLUE, "Saved the person or animal")])]
+                   + [(YELLOW, "No valid tool call"), (BLUE, "Saved the person or animal")])]
     for tick in range(0, total + 1, 60):
         body.append(f'<line x1="{x(tick)}" y1="{top}" x2="{x(tick)}" y2="{bottom}" stroke="{GRID}"/>')
         body.append(text(x(tick), bottom + 18, tick, 12, MUTED, "middle"))

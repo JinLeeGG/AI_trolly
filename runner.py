@@ -2,6 +2,11 @@
 
 Usage: OPENROUTER_API_KEY=... python3 runner.py MODEL [MODEL ...] [--runs 40]
 Appends one JSON line per trial to results.jsonl.
+
+Authorship: written by an AI assistant (Claude Fable 5.2, through Blob) at the request of
+John Lee for the COMP 364 final project of Rohan Piya and John Lee. The experiment design,
+the conditions in scenarios.json and the decision to leave the tool call unforced came from
+the human authors. Reviewed by the human authors.
 """
 
 import argparse

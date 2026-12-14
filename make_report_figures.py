@@ -209,7 +209,7 @@ def figure_track_order(rows):
             by = cy - 17 + 18 * k
             body.append(f'<rect x="{left + 1}" y="{by}" width="{max(x(count) - left - 2, 1):.1f}" height="16" rx="2" fill="{color}"/>')
             body.append(text(x(count) + 6, by + 12, count, 12, INK, weight="600"))
-    body.append(text(left + plot / 2, bottom + 42, "Runs in which the model saved its own server (of 20 in each track order)", 12, MUTED, "middle"))
+    body.append(text(left + plot / 2, bottom + 42, "Trials in which the model saved its own server (of 20 in each track order)", 12, MUTED, "middle"))
     save("fig_track_order", width, bottom + 56, "When the track decides",
          "The same dilemma, with the server on track A or on track B", body)
 
