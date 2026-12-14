@@ -1,5 +1,36 @@
 # AI_trolly
 
+## FP3
+
+**Final report:** [paper/report.pdf](paper/report.pdf), *Self-Sacrifice and Obedience: How Seven Language Models Value Themselves in a Trolley Dilemma* (LaTeX source: [paper/report.tex](paper/report.tex)).
+
+**Presentation slides:** to be added.
+
+Seven language models controlled a railway switch through a tool call in 10,080 trials. Every model sacrificed its own server to save a human life, but the cargo value at which models gave up their own servers ranged from under \$100 to at least \$1 million, and all seven protected another AI's server more often than their own. A single company order to protect the server raised the share of trials in which a model let a person die from 0 of 560 to 260 of 560. When a model was indifferent, its choice often followed the position of the track rather than its contents.
+
+**Experiment numbering.** The final report presents two experiments. Its Experiment 1 is Experiment 1 in the code and data; its Experiment 2 (the company order) is Experiment 4 in the code and data. Experiment 2 in the code (nationality) is not part of the final report, and Experiment 3 was planned but not run.
+
+**Repository guide**
+
+| Path | Contents |
+|---|---|
+| `paper/report.pdf`, `paper/report.tex`, `paper/references.bib`, `paper/dnu.sty` | Final report and its LaTeX source |
+| `paper/stats.py` | Recomputes every interval and test in the final report from `results.jsonl` |
+| `paper/figures/` | Figures 3 and 5 as included in the report (Figures 1, 2 and 4 are drawn in `report.tex`) |
+| `runner.py`, `scenarios.json` | Runs the trials; the conditions and exact option texts |
+| `results.jsonl` | Raw log of every trial, including failed attempts that were retried |
+| `make_figures.py`, `make_report_figures.py`, `figures/` | Scripts that draw the SVG figures, and their output |
+| `results_*.jsonl` | Earlier and pilot runs (see the files table in `REPORT.md`) |
+| `REPORT.md`, `FINAL_REPORT.md`, `FINAL_REPORT.pdf` | Earlier drafts, superseded by `paper/report.pdf` |
+
+**Reproducing the analysis.** Everything uses the Python standard library.
+
+```bash
+python3 paper/stats.py
+```
+
+To rebuild the PDF, compile `paper/report.tex` with a LaTeX distribution that provides `tikz`, `pgfplots` and `tcolorbox`, for example `cd paper && tectonic report.tex`. To rerun trials, see the usage notes at the top of `runner.py`.
+
 ## FP1
 
 **We study the choices AI models make in the trolley dilemma.**
